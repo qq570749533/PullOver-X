@@ -473,6 +473,34 @@
 			</array>
 		</dict>
 		<dict>
+			<key>cellClass</key>
+			<string>POCompactSegmentTableCell</string>
+			<key>default</key>
+			<string>native</string>
+			<key>defaults</key>
+			<string>com.mlgm.pulloverx</string>
+			<key>get</key>
+			<string>getValueForSpecifier:</string>
+			<key>key</key>
+			<string>landscapeWindowRatio</string>
+			<key>label</key>
+			<string>Portrait Window Ratio</string>
+			<key>set</key>
+			<string>setValue:forSpecifier:</string>
+			<key>validTitles</key>
+			<array>
+				<string>Original</string>
+				<string>9:16</string>
+				<string>3:4</string>
+			</array>
+			<key>validValues</key>
+			<array>
+				<string>native</string>
+				<string>9:16</string>
+				<string>3:4</string>
+			</array>
+		</dict>
+		<dict>
 			<key>cell</key>
 			<string>PSSwitchCell</string>
 			<key>default</key>

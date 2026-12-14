@@ -339,6 +339,7 @@ static NSDictionary<NSString *, id> *PODefaultSettingsDictionary(void){
         @"handleSize": @34,
         @"nubHiddenPercentage": @50,
         @"landscapeBehavior": @"rotate",
+        @"landscapeWindowRatio": @"native",
         @"externalURLRoutingEnabled": @YES,
         @"externalURLRoutingWhitelist": @[],
         @"hapticFeedback": @YES,

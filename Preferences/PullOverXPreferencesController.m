@@ -585,6 +585,10 @@ static NSString * const kPOEnabledPendingRespringKey = @"enabled-respring-pendin
                     POLocalizedString(@"Compact", @"PullOverXPreferences"),
                     POLocalizedString(@"Standard", @"PullOverXPreferences")
                 ] forKey:@"validTitles"];
+            } else if ([key isEqualToString:@"landscapeWindowRatio"]) {
+                [specifier setProperty:@([POApplicationHelper supportsLandscapeWindowRatio]) forKey:@"enabled"];
+                [specifier setProperty:@[POLocalizedString(@"Original", @"PullOverXPreferences"), @"9:16", @"3:4"]
+                                forKey:@"validTitles"];
             }
         }
         _specifiers = visibleSpecifiers;
