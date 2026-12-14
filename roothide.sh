@@ -61,11 +61,7 @@ if plutil -extract UIRequiredDeviceCapabilities xml1 -o /dev/null "$bundle/Info.
 fi
 plutil -convert binary1 "$bundle"/*.plist "$bundle"/*.lproj/*.strings
 
-for binary in "$work_dir/$inject_path/$product.dylib" \
-    "$work_dir/$inject_path/${product}Camera.dylib" "$bundle/$preferences"; do
-    xcrun strip -S "$binary"
-done
-
+# 注入 dylib 与 Preferences bundle 不二次 strip（保留符号表，避免剥离后加载异常）。
 for artifact in "$work_dir/$inject_path/$product.dylib" \
     "$work_dir/$inject_path/${product}Camera.dylib" "$bundle"; do
     codesign --force --sign - --timestamp=none "$artifact"
