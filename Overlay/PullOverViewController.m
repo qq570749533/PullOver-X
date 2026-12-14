@@ -2240,7 +2240,7 @@ typedef NS_ENUM(NSUInteger, POHandlePanIntent) {
     }
 
     UIEdgeInsets topViewInsets = self.view.safeAreaInsets;
-    UIEdgeInsets topWindowInsets = self.window.safeAreaInsets;
+    UIEdgeInsets topWindowInsets = self.view.window.safeAreaInsets;
     CGFloat topInsetShift = [POApplicationHelper cgFloatSetting:@"cardTopInset" fallback:PO_CARD_TOP_INSET_MIN];
     CGFloat cardTopInset = MAX(0.0, MAX(topViewInsets.top, topWindowInsets.top) + topInsetShift);
 
