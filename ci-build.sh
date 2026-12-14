@@ -21,12 +21,13 @@ esac
 project_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 cd "$project_dir"
 
-# ---- Install ldid & dpkg & gnu-make -----------------------------------------
-# gmake (GNU make) is required by the Theos aggregate packaging step.
+# ---- Install ldid & dpkg & GNU make -----------------------------------------
+# Homebrew's `make` formula ships the gmake binary required by the Theos
+# aggregate packaging step.
 brew update >/dev/null
-brew install ldid dpkg gnu-make
+brew install ldid dpkg make
 echo "/opt/homebrew/bin" >> "$GITHUB_PATH"
-command -v gmake || { echo "error: gmake not found after installing gnu-make" >&2; exit 1; }
+command -v gmake || { echo "error: gmake not found after installing make" >&2; exit 1; }
 
 # ---- Restore or install Theos -----------------------------------------------
 if [ ! -d /opt/theos ]; then
