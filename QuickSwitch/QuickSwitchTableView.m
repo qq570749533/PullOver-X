@@ -133,49 +133,13 @@ NSArray<NSArray<POQuickSwitchEntry *> *> *POQuickSwitchBuildPages(
     NSUInteger applicationSlotLimit,
     NSUInteger screenSlotLimit
 ) {
-    if (entries.count == 0 || applicationSlotLimit == 0 || screenSlotLimit == 0) {
+    (void)applicationSlotLimit;
+    (void)screenSlotLimit;
+    if (entries.count == 0) {
         return @[];
     }
-
-    NSUInteger totalApplications = 0;
-    for (POQuickSwitchEntry *entry in entries) {
-        if (entry.kind == POQuickSwitchEntryKindApplication) totalApplications++;
-    }
-    if (totalApplications == 0) return @[];
-
-    NSMutableArray<NSArray<POQuickSwitchEntry *> *> *result = [NSMutableArray array];
-    NSUInteger cursor = 0;
-    NSUInteger n = entries.count;
-    while (cursor < n) {
-        BOOL hasPreviousPage = cursor > 0;
-        NSUInteger available = screenSlotLimit - (hasPreviousPage ? 1 : 0);
-
-        NSUInteger remainingApplications = 0;
-        for (NSUInteger k = cursor; k < n; k++) {
-            if (entries[k].kind == POQuickSwitchEntryKindApplication) remainingApplications++;
-        }
-        BOOL hasNextPage = remainingApplications > MIN(applicationSlotLimit, available);
-        if (available <= (NSUInteger)hasNextPage) return @[];
-
-        NSUInteger appCount = 0;
-        NSMutableArray<POQuickSwitchEntry *> *page = [NSMutableArray array];
-        if (hasPreviousPage) [page addObject:[POQuickSwitchEntry previousPageEntry]];
-
-        while (cursor < n) {
-            POQuickSwitchEntry *entry = entries[cursor];
-            if (entry.kind == POQuickSwitchEntryKindApplication) {
-                if (appCount >= applicationSlotLimit) break;
-                appCount++;
-            }
-            NSUInteger occupiedInPage = page.count - (hasPreviousPage ? 1 : 0);
-            if (occupiedInPage >= available - (hasNextPage ? 1 : 0)) break;
-            [page addObject:entry];
-            cursor++;
-        }
-        if (hasNextPage) [page addObject:[POQuickSwitchEntry nextPageEntry]];
-        [result addObject:page];
-    }
-    return result;
+    // 单页全部平铺，不再插入上/下一页翻页键；超出屏幕高度时内部垂直滚动。
+    return @[[entries copy]];
 }
 
 @interface QuickSwitchTableView () {
@@ -219,7 +183,7 @@ NSArray<NSArray<POQuickSwitchEntry *> *> *POQuickSwitchBuildPages(
         [self registerClass:[QuickSwitchTableViewCell class] forCellReuseIdentifier:@"QuickSwitchCell"];
         self.alpha = 0;
         self.clipsToBounds = NO;
-        self.scrollEnabled = NO;
+        self.scrollEnabled = YES;
         self.bounces = NO;
         self.alwaysBounceVertical = NO;
         self.contentInsetAdjustmentBehavior = UIScrollViewContentInsetAdjustmentNever;
@@ -724,7 +688,7 @@ NSArray<NSArray<POQuickSwitchEntry *> *> *POQuickSwitchBuildPages(
 }
 
 -(NSInteger)tableView:(UITableView *)tableView numberOfRowsInSection:(NSInteger)section{
-    return (NSInteger)pageRowCapacity;
+    return (NSInteger)items.count;
 }
 
 -(CGFloat)tableView:(UITableView *)tableView heightForRowAtIndexPath:(NSIndexPath *)indexPath{
