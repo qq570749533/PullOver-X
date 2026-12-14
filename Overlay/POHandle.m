@@ -115,15 +115,15 @@
         [self.layer setShadowRadius:3.5];
         [self.layer setShadowOffset:CGSizeMake(0, 0)];
 
+        _tapGestureRecognizer = [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(tap:)];
+        _tapGestureRecognizer.delegate = self;
+        [self addGestureRecognizer:_tapGestureRecognizer];
+
         _doubleTapGestureRecognizer = [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(doubleTap:)];
         _doubleTapGestureRecognizer.numberOfTapsRequired = 2;
         _doubleTapGestureRecognizer.delegate = self;
         [self addGestureRecognizer:_doubleTapGestureRecognizer];
         [_tapGestureRecognizer requireGestureRecognizerToFail:_doubleTapGestureRecognizer];
-
-        _tapGestureRecognizer = [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(tap:)];
-        _tapGestureRecognizer.delegate = self;
-        [self addGestureRecognizer:_tapGestureRecognizer];
 
         quickSwitchLongPress = [[UILongPressGestureRecognizer alloc] initWithTarget:self action:@selector(longPress:)];
         quickSwitchLongPress.minimumPressDuration = .3f;

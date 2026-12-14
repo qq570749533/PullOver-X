@@ -500,6 +500,11 @@ typedef NS_ENUM(NSUInteger, POHandlePanIntent) {
         [self applyLayoutPreservingHandlePosition:YES];
     }
     [self reconcilePresentedContainerGeometry];
+    id adjEnabledObj = [POApplicationHelper settings][@"adjustHandlesEnabled"];
+    BOOL adjEnabled = (adjEnabledObj == nil) ? YES : [adjEnabledObj boolValue];
+    BOOL showAdjustHandles = (panelState != POPanelStateClosed) && adjEnabled;
+    topAdjustHandle.hidden = !showAdjustHandles;
+    bottomAdjustHandle.hidden = !showAdjustHandles;
 }
 
 -(void)viewSafeAreaInsetsDidChange{
@@ -1837,6 +1842,12 @@ typedef NS_ENUM(NSUInteger, POHandlePanIntent) {
     if (shouldOpen) {
         panelState = POPanelStateOpen;
         keyboardZoomContainer.hidden = NO;
+        id adjEnabledObj = [POApplicationHelper settings][@"adjustHandlesEnabled"];
+        BOOL adjEnabled = (adjEnabledObj == nil) ? YES : [adjEnabledObj boolValue];
+        topAdjustHandle.hidden = !adjEnabled;
+        bottomAdjustHandle.hidden = !adjEnabled;
+        topAdjustHandle.alpha = 1.0;
+        bottomAdjustHandle.alpha = 1.0;
         if (presentationSnapshotView && !presentationSnapshotView.hidden &&
             hostSession.state == POHostSessionStateLive) {
             [self schedulePresentationSnapshotRetirementForBundleId:hostSession.requestedBundleId
