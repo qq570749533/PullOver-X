@@ -69,6 +69,11 @@ mkdir -p /opt/theos/vendor/lib/iphone/roothide \
          /opt/theos/lib/iphone/roothide \
          /opt/theos/lib/iphone/rootless
 
+# theos checks for vendor/include/.git and vendor/lib/.git as submodule markers
+# before-all. Shallow clone leaves them absent; create the markers so the check
+# passes (headers/stubs are laid down manually above).
+touch /opt/theos/vendor/include/.git /opt/theos/vendor/lib/.git
+
 # libsubstrate.tbd — MSHookMessageEx / MSHookFunction.
 cat > /opt/theos/vendor/lib/libsubstrate.tbd <<'TBD'
 --- !tapi-tbd
