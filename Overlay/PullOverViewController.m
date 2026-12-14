@@ -1561,6 +1561,8 @@ typedef NS_ENUM(NSUInteger, POHandlePanIntent) {
         }
         self->handleScrollView.transform = CGAffineTransformMakeTranslation(handleTranslationX, 0);
         self->panelBackdropView.alpha = panelBackdropTargetAlpha;
+        // 把手同步跟随到当前缩放比例的卡片边缘。
+        [self layoutAdjustHandlesWithCardScale:targetScale];
     };
 
     void (^completion)(__unused BOOL finished) = ^(__unused BOOL finished) {
@@ -1573,6 +1575,9 @@ typedef NS_ENUM(NSUInteger, POHandlePanIntent) {
                 self->keyboardZoomContainer.frame = baseFrame;
                 self->handleScrollView.transform = CGAffineTransformIdentity;
             }];
+        }
+        if (targetIsBase) {
+            [self layoutAdjustHandlesWithCardScale:1.0];
         }
         [self reconcileCardChromeZOrder];
     };
