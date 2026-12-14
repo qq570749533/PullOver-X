@@ -111,6 +111,12 @@ TBD
 cp /opt/theos/vendor/lib/libroot.tbd \
    /opt/theos/vendor/lib/iphone/rootless/libroot.tbd
 
+# ---- roothide package scheme module -----------------------------------------
+# Mainline theos ships no roothide scheme; install the bundled module so the
+# gmake package step recognizes THEOS_PACKAGE_SCHEME=roothide.
+mkdir -p /opt/theos/vendor/mod
+cp -R deps/roothide-mod/roothide /opt/theos/vendor/mod/roothide
+
 # ---- roothide headers ---------------------------------------------------------
 mkdir -p /opt/theos/vendor/include/roothide
 cp deps/roothide/roothide.h /opt/theos/vendor/include/roothide.h
