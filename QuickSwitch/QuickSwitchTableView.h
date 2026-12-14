@@ -14,8 +14,6 @@
 
 typedef NS_ENUM(NSUInteger, POQuickSwitchEntryKind) {
     POQuickSwitchEntryKindApplication,
-    POQuickSwitchEntryKindPreviousPage,
-    POQuickSwitchEntryKindNextPage,
     POQuickSwitchEntryKindDivider,
 };
 
@@ -23,16 +21,8 @@ typedef NS_ENUM(NSUInteger, POQuickSwitchEntryKind) {
 @property (nonatomic, readonly) POQuickSwitchEntryKind kind;
 @property (nonatomic, copy, readonly) NSString *bundleIdentifier;
 + (instancetype)applicationEntryWithBundleIdentifier:(NSString *)bundleIdentifier;
-+ (instancetype)previousPageEntry;
-+ (instancetype)nextPageEntry;
 + (instancetype)dividerEntry;
 @end
-
-FOUNDATION_EXPORT NSArray<NSArray<POQuickSwitchEntry *> *> *POQuickSwitchBuildPages(
-    NSArray<POQuickSwitchEntry *> *entries,
-    NSUInteger applicationSlotLimit,
-    NSUInteger screenSlotLimit
-);
 
 @interface POQuickSwitchSelectionFeedback : NSObject
 -(void)configureWithHapticsEnabled:(BOOL)hapticsEnabled soundEnabled:(BOOL)soundEnabled;

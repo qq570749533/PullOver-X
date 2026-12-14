@@ -14,9 +14,6 @@
 
 #define QS_VERTICAL_SCREEN_EDGE_MARGIN 10.0
 #define QS_HORIZONTAL_SCREEN_EDGE_MARGIN 5.0
-#define QS_PAGE_DWELL_DURATION 0.20
-#define QS_PAGE_TRANSITION_DURATION 0.14
-#define QS_PAGE_TRANSITION_DISTANCE 12.0
 #define QS_HOVER_ANIMATION_DURATION 0.18
 #define QS_DIVIDER_ROW_HEIGHT 8.0
 
@@ -37,14 +34,6 @@
 
 + (instancetype)applicationEntryWithBundleIdentifier:(NSString *)bundleIdentifier{
     return [self entryWithKind:POQuickSwitchEntryKindApplication bundleIdentifier:bundleIdentifier];
-}
-
-+ (instancetype)previousPageEntry{
-    return [self entryWithKind:POQuickSwitchEntryKindPreviousPage bundleIdentifier:nil];
-}
-
-+ (instancetype)nextPageEntry{
-    return [self entryWithKind:POQuickSwitchEntryKindNextPage bundleIdentifier:nil];
 }
 
 + (instancetype)dividerEntry{
@@ -128,25 +117,10 @@
 
 @end
 
-NSArray<NSArray<POQuickSwitchEntry *> *> *POQuickSwitchBuildPages(
-    NSArray<POQuickSwitchEntry *> *entries,
-    NSUInteger applicationSlotLimit,
-    NSUInteger screenSlotLimit
-) {
-    (void)applicationSlotLimit;
-    (void)screenSlotLimit;
-    if (entries.count == 0) {
-        return @[];
-    }
-    // 单页全部平铺，不再插入上/下一页翻页键；超出屏幕高度时内部垂直滚动。
-    return @[[entries copy]];
-}
-
 @interface QuickSwitchTableView () {
     POQuickSwitchMenuMetrics menuMetrics;
     POQuickSwitchMenuBackgroundView *menuBackground;
     NSDictionary *settings;
-    NSArray<NSArray<POQuickSwitchEntry *> *> *pages;
     NSArray<POQuickSwitchEntry *> *items;
 
     NSIndexPath *lastHoveredIndexPath;
@@ -154,18 +128,9 @@ NSArray<NSArray<POQuickSwitchEntry *> *> *POQuickSwitchBuildPages(
     UITableViewCell *thisCellToAnimate;
     SBApplication *draggingApp;
     BOOL isPresenting;
-    BOOL pageTransitionInProgress;
-    NSUInteger presentationGeneration;
-    NSUInteger navigationDwellGeneration;
-    NSUInteger pageRowCapacity;
-    NSUInteger currentPageIndex;
     CGFloat presentingHandleHeight;
-    NSInteger latchedNavigationRow;
-    NSInteger pendingNavigationRow;
-    POQuickSwitchEntryKind pendingNavigationKind;
     CGPoint lastGesturePoint;
     BOOL hasLastGesturePoint;
-    UIView *outgoingPageIcons;
     __weak UIView *presentationViewport;
     CGRect presentingHandleFrame;
 
@@ -226,10 +191,6 @@ NSArray<NSArray<POQuickSwitchEntry *> *> *POQuickSwitchBuildPages(
 
         impactGenerator = [[UIImpactFeedbackGenerator alloc] initWithStyle:UIImpactFeedbackStyleLight];
         selectionFeedback = [[POQuickSwitchSelectionFeedback alloc] init];
-        presentingHandleHeight = 34.0;
-        latchedNavigationRow = -1;
-        pendingNavigationRow = -1;
-        pages = @[];
         items = @[];
 
     }
@@ -265,29 +226,16 @@ NSArray<NSArray<POQuickSwitchEntry *> *> *POQuickSwitchBuildPages(
     }
     if (entry.kind == POQuickSwitchEntryKindApplication) {
         image = [POApplicationHelper imageForBundleId:entry.bundleIdentifier];
-    } else {
-        NSString *symbolName = entry.kind == POQuickSwitchEntryKindPreviousPage
-            ? @"chevron.up.circle"
-            : @"chevron.down.circle";
-        UIImageSymbolConfiguration *configuration =
-            [UIImageSymbolConfiguration configurationWithPointSize:menuMetrics.iconSize
-                                                            weight:UIImageSymbolWeightRegular];
-        image = [UIImage systemImageNamed:symbolName withConfiguration:configuration];
     }
     entry.menuImage = image;
     return image;
 }
 
--(NSUInteger)visibleSlotCountForPageIndex:(NSUInteger)pageIndex{
-    return pageIndex < pages.count ? pages[pageIndex].count : 0;
-}
-
--(CGRect)menuFrameForPageIndex:(NSUInteger)pageIndex{
+-(CGRect)menuFrame{
     CGRect allowedFrame = CGRectInset(presentationViewport.bounds,
                                      QS_HORIZONTAL_SCREEN_EDGE_MARGIN,
                                      QS_VERTICAL_SCREEN_EDGE_MARGIN);
-    NSUInteger pageSlotCount = [self visibleSlotCountForPageIndex:pageIndex];
-    CGFloat height = menuMetrics.slotStride * pageSlotCount + menuMetrics.edgePadding * 2.0;
+    CGFloat height = menuMetrics.slotStride * items.count + menuMetrics.edgePadding * 2.0;
     CGFloat x = CGRectGetMaxX(presentingHandleFrame) - menuMetrics.menuThickness;
     CGFloat y = CGRectGetMidY(presentingHandleFrame) - height / 2.0;
     x = MAX(CGRectGetMinX(allowedFrame), MIN(x, CGRectGetMaxX(allowedFrame) - menuMetrics.menuThickness));
@@ -296,17 +244,12 @@ NSArray<NSArray<POQuickSwitchEntry *> *> *POQuickSwitchBuildPages(
     return [self.superview convertRect:menuFrame fromView:presentationViewport];
 }
 
--(void)layoutCurrentPage{
-    self.frame = [self menuFrameForPageIndex:currentPageIndex];
+-(void)layoutMenuFrame{
+    self.frame = [self menuFrame];
     [self layoutIfNeeded];
     self.backgroundView.frame = self.bounds;
     self.layer.shadowPath = [UIBezierPath bezierPathWithRoundedRect:self.bounds
                                                        cornerRadius:menuMetrics.menuCornerRadius].CGPath;
-}
-
--(void)cancelNavigationDwell{
-    navigationDwellGeneration += 1;
-    pendingNavigationRow = -1;
 }
 
 -(void)resetCellImmediately:(UITableViewCell *)cell{
@@ -345,7 +288,6 @@ NSArray<NSArray<POQuickSwitchEntry *> *> *POQuickSwitchBuildPages(
 }
 
 -(void)clearHoverAnimated:(BOOL)animated notifyDelegate:(BOOL)notifyDelegate{
-    [self cancelNavigationDwell];
     [self setHoveredIndexPath:nil animated:animated];
     lastCellToAnimate = nil;
     thisCellToAnimate = nil;
@@ -354,158 +296,13 @@ NSArray<NSArray<POQuickSwitchEntry *> *> *POQuickSwitchBuildPages(
     }
 }
 
--(UIView *)addOutgoingPageIcons{
-    UIView *icons = [[UIView alloc] initWithFrame:self.bounds];
-    icons.userInteractionEnabled = NO;
-    [self addSubview:icons];
-    for (QuickSwitchTableViewCell *cell in self.visibleCells) {
-        UIImageView *source = cell.imgView;
-        if (!source.image) {
-            continue;
-        }
-        UIImageView *icon = [[UIImageView alloc] initWithImage:source.image];
-        icon.bounds = source.bounds;
-        icon.center = [source.superview convertPoint:source.center toView:icons];
-        icon.contentMode = source.contentMode;
-        icon.tintColor = source.tintColor;
-        icon.transform = source.transform;
-        [icons addSubview:icon];
-    }
-    return icons;
-}
-
--(void)cancelPageTransition{
-    pageTransitionInProgress = NO;
-    [outgoingPageIcons.layer removeAllAnimations];
-    [outgoingPageIcons removeFromSuperview];
-    outgoingPageIcons = nil;
-    for (UITableViewCell *cell in self.visibleCells) {
-        [self resetCellImmediately:cell];
-    }
-}
-
--(void)finishPageTransitionForGeneration:(NSUInteger)generation outgoingIcons:(UIView *)icons{
-    [icons removeFromSuperview];
-    if (outgoingPageIcons == icons) {
-        outgoingPageIcons = nil;
-    }
-    if (generation != presentationGeneration || !isPresenting) {
-        return;
-    }
-    pageTransitionInProgress = NO;
-    for (UITableViewCell *cell in self.visibleCells) {
-        [self resetCellImmediately:cell];
-    }
-    if (hasLastGesturePoint) {
-        [self updateInteractionForPoint:lastGesturePoint];
-    }
-}
-
--(void)turnPageForEntryKind:(POQuickSwitchEntryKind)kind triggeringRow:(NSInteger)row{
-    NSInteger targetPage = kind == POQuickSwitchEntryKindNextPage
-        ? (NSInteger)currentPageIndex + 1
-        : (NSInteger)currentPageIndex - 1;
-    if (pageTransitionInProgress || targetPage < 0 || targetPage >= (NSInteger)pages.count) {
-        return;
-    }
-
-    [self cancelNavigationDwell];
-    latchedNavigationRow = row;
-    [self clearHoverAnimated:NO notifyDelegate:YES];
-    draggingApp = nil;
-    pageTransitionInProgress = YES;
-    [selectionFeedback selectionChanged];
-    [selectionFeedback prepare];
-
-    UIView *oldIcons = [self addOutgoingPageIcons];
-    outgoingPageIcons = oldIcons;
-    currentPageIndex = (NSUInteger)targetPage;
-    items = pages[currentPageIndex];
-    hasLastGesturePoint = NO;
-    [UIView performWithoutAnimation:^{
-        for (QuickSwitchTableViewCell *cell in self.visibleCells) {
-            [self configureCell:cell forEntry:[self entryAtIndexPath:[self indexPathForCell:cell]]];
-        }
-    }];
-
-    CGFloat oldDirection = kind == POQuickSwitchEntryKindNextPage ? -1.0 : 1.0;
-    CGFloat travel = oldDirection * QS_PAGE_TRANSITION_DISTANCE;
-    CABasicAnimation *fadeIn = [CABasicAnimation animationWithKeyPath:@"opacity"];
-    fadeIn.fromValue = @0;
-    fadeIn.toValue = @1;
-    fadeIn.duration = QS_PAGE_TRANSITION_DURATION;
-    fadeIn.timingFunction = [CAMediaTimingFunction functionWithName:kCAMediaTimingFunctionEaseOut];
-    NSUInteger generation = presentationGeneration;
-    [UIView animateWithDuration:QS_PAGE_TRANSITION_DURATION
-                          delay:0
-                        options:(UIViewAnimationOptionCurveEaseOut |
-                                 UIViewAnimationOptionBeginFromCurrentState |
-                                 UIViewAnimationOptionAllowUserInteraction)
-                     animations:^{
-        [self layoutCurrentPage];
-        NSArray<UITableViewCell *> *incomingCells = self.visibleCells;
-        [UIView performWithoutAnimation:^{
-            [self bringSubviewToFront:oldIcons];
-            for (UITableViewCell *cell in incomingCells) {
-                cell.transform = CGAffineTransformMakeTranslation(0, -travel);
-            }
-        }];
-        oldIcons.alpha = 0;
-        oldIcons.transform = CGAffineTransformMakeTranslation(0, travel);
-        for (UITableViewCell *cell in incomingCells) {
-            [cell.layer addAnimation:fadeIn forKey:@"opacity"];
-            cell.transform = CGAffineTransformIdentity;
-        }
-    } completion:^(BOOL finished) {
-        [self finishPageTransitionForGeneration:generation outgoingIcons:oldIcons];
-    }];
-}
-
--(void)schedulePageTurnForEntry:(POQuickSwitchEntry *)entry atRow:(NSInteger)row{
-    if (entry.kind != POQuickSwitchEntryKindPreviousPage &&
-        entry.kind != POQuickSwitchEntryKindNextPage) {
-        return;
-    }
-    [self cancelNavigationDwell];
-    pendingNavigationKind = entry.kind;
-    pendingNavigationRow = row;
-    NSUInteger dwellGeneration = navigationDwellGeneration;
-    NSUInteger menuGeneration = presentationGeneration;
-    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(QS_PAGE_DWELL_DURATION * NSEC_PER_SEC)),
-                   dispatch_get_main_queue(), ^{
-        NSIndexPath *currentIndexPath = [self indexPathForRowAtPoint:self->lastGesturePoint];
-        if (dwellGeneration != self->navigationDwellGeneration ||
-            menuGeneration != self->presentationGeneration ||
-            !self->isPresenting || self->pageTransitionInProgress ||
-            self->pendingNavigationRow != row || !self->lastHoveredIndexPath ||
-            self->lastHoveredIndexPath.row != row || !currentIndexPath ||
-            currentIndexPath.row != row) {
-            return;
-        }
-        POQuickSwitchEntry *currentEntry = [self entryAtIndexPath:currentIndexPath];
-        if (!currentEntry || currentEntry.kind != self->pendingNavigationKind) {
-            return;
-        }
-        [self turnPageForEntryKind:currentEntry.kind triggeringRow:row];
-    });
-}
 
 -(void)updateInteractionForPoint:(CGPoint)point{
     lastGesturePoint = point;
     hasLastGesturePoint = YES;
-    if (pageTransitionInProgress) {
-        return;
-    }
 
     NSIndexPath *indexPath = [self indexPathForRowAtPoint:point];
     POQuickSwitchEntry *entry = [self entryAtIndexPath:indexPath];
-    NSInteger row = entry ? indexPath.row : -1;
-    if (latchedNavigationRow >= 0) {
-        if (row == latchedNavigationRow) {
-            return;
-        }
-        latchedNavigationRow = -1;
-    }
 
     CGRect dragExitBounds = CGRectInset(self.bounds, -10.0, -10.0);
     if (draggingApp) {
@@ -535,14 +332,8 @@ NSArray<NSArray<POQuickSwitchEntry *> *> *POQuickSwitchBuildPages(
     }
 
     if (!CGRectContainsPoint(self.bounds, point)) {
-        POQuickSwitchEntry *hoveredEntry = [self entryAtIndexPath:lastHoveredIndexPath];
-        if (hoveredEntry && hoveredEntry.kind == POQuickSwitchEntryKindApplication) {
-            return;
-        }
         if (lastHoveredIndexPath) {
             [self clearHoverAnimated:YES notifyDelegate:YES];
-        } else {
-            [self cancelNavigationDwell];
         }
         return;
     }
@@ -550,8 +341,6 @@ NSArray<NSArray<POQuickSwitchEntry *> *> *POQuickSwitchBuildPages(
     if (!entry) {
         if (lastHoveredIndexPath) {
             [self clearHoverAnimated:YES notifyDelegate:YES];
-        } else {
-            [self cancelNavigationDwell];
         }
         return;
     }
@@ -560,7 +349,6 @@ NSArray<NSArray<POQuickSwitchEntry *> *> *POQuickSwitchBuildPages(
     }
 
     [self.selectionDelegate draggingDidEnterBoundsOfQuickSwitchTableView:self];
-    [self cancelNavigationDwell];
     [self setHoveredIndexPath:indexPath animated:YES];
     draggingApp = nil;
     if (entry.kind == POQuickSwitchEntryKindApplication) {
@@ -569,22 +357,12 @@ NSArray<NSArray<POQuickSwitchEntry *> *> *POQuickSwitchBuildPages(
         [self.selectionDelegate quickSwitchTableView:self didHoverBundleId:entry.bundleIdentifier];
     } else {
         [self.selectionDelegate quickSwitchTableViewDidClearHover:self];
-        [self schedulePageTurnForEntry:entry atRow:indexPath.row];
     }
-}
-
--(void)resetPagingInteraction{
-    [self cancelNavigationDwell];
-    [self cancelPageTransition];
-    latchedNavigationRow = -1;
-    hasLastGesturePoint = NO;
 }
 
 -(BOOL)presentFromHandle:(UIView *)handle withRecognizer:(UILongPressGestureRecognizer *)recognizer{
     if (recognizer.state == UIGestureRecognizerStateBegan) {
-        presentationGeneration += 1;
         [self.layer removeAllAnimations];
-        [self resetPagingInteraction];
         settings = [POApplicationHelper settings];
         [selectionFeedback configureWithHapticsEnabled:[settings[@"hapticFeedback"] boolValue]
                                           soundEnabled:[settings[@"soundFeedback"] boolValue]];
@@ -600,9 +378,7 @@ NSArray<NSArray<POQuickSwitchEntry *> *> *POQuickSwitchBuildPages(
         for (NSString *bundleId in recent) {
             [orderedEntries addObject:[POQuickSwitchEntry applicationEntryWithBundleIdentifier:bundleId]];
         }
-        pageRowCapacity = 0;
         items = @[];
-        pages = @[];
         UIView *viewport = self.window.rootViewController.viewIfLoaded;
         presentingHandleHeight = MAX(0, CGRectGetHeight(handle.bounds));
         if (!viewport || orderedEntries.count == 0) {
@@ -615,24 +391,7 @@ NSArray<NSArray<POQuickSwitchEntry *> *> *POQuickSwitchBuildPages(
 
         presentationViewport = viewport;
         presentingHandleFrame = [handle convertRect:handle.bounds toView:viewport];
-        CGFloat availableHeight = CGRectGetHeight(viewport.bounds) - QS_VERTICAL_SCREEN_EDGE_MARGIN * 2.0;
-        NSUInteger screenSlotCount = (NSUInteger)floor(MAX(0,
-            availableHeight - menuMetrics.edgePadding * 2.0) / menuMetrics.slotStride);
-        NSUInteger applicationSlotLimit = (NSUInteger)MAX(1,
-            [settings[@"quickSwitchAppSlots"] integerValue]);
-        pages = POQuickSwitchBuildPages(orderedEntries,
-                                        applicationSlotLimit,
-                                        screenSlotCount);
-        if (pages.count == 0) {
-            isPresenting = NO;
-            return NO;
-        }
-
-        for (NSArray<POQuickSwitchEntry *> *page in pages) {
-            pageRowCapacity = MAX(pageRowCapacity, page.count);
-        }
-        currentPageIndex = MIN(currentPageIndex, pages.count - 1);
-        items = pages[currentPageIndex];
+        items = [orderedEntries copy];
         [self reloadData];
         if ([settings[@"hapticFeedback"] boolValue]) {
             [impactGenerator prepare];
@@ -641,7 +400,7 @@ NSArray<NSArray<POQuickSwitchEntry *> *> *POQuickSwitchBuildPages(
         [selectionFeedback prepare];
         [self setContentOffset:CGPointZero animated:NO];
         [UIView performWithoutAnimation:^{
-            [self layoutCurrentPage];
+            [self layoutMenuFrame];
         }];
         self.contentInset = UIEdgeInsetsZero;
         self.contentOffset = CGPointZero;
@@ -665,9 +424,8 @@ NSArray<NSArray<POQuickSwitchEntry *> *> *POQuickSwitchBuildPages(
         POQuickSwitchEntry *entry = [self entryAtIndexPath:indexPath];
         if (draggingApp) {
             [self.selectionDelegate quickSwitchTableView:self didDropApp:draggingApp atPoint:point];
-        } else if (!pageTransitionInProgress && entry.kind == POQuickSwitchEntryKindApplication &&
-                   [indexPath isEqual:lastHoveredIndexPath] &&
-                   indexPath.row != latchedNavigationRow && CGRectContainsPoint(self.bounds, point)) {
+        } else if (entry.kind == POQuickSwitchEntryKindApplication &&
+                   [indexPath isEqual:lastHoveredIndexPath] && CGRectContainsPoint(self.bounds, point)) {
             if ([settings[@"hapticFeedback"] boolValue]) {
                 [impactGenerator impactOccurred];
             }
@@ -719,9 +477,7 @@ NSArray<NSArray<POQuickSwitchEntry *> *> *POQuickSwitchBuildPages(
     cell.imgView.tintColor = entry && entry.kind == POQuickSwitchEntryKindApplication ? nil : UIColor.labelColor;
     cell.imgView.transform = [self iconLayoutTransform];
     cell.isAccessibilityElement = entry && entry.kind != POQuickSwitchEntryKindApplication;
-    cell.accessibilityLabel = entry && entry.kind == POQuickSwitchEntryKindPreviousPage
-        ? @"上一页"
-        : (entry && entry.kind == POQuickSwitchEntryKindNextPage ? @"下一页" : nil);
+    cell.accessibilityLabel = nil;
     [self resetCellImmediately:cell];
 }
 
@@ -750,10 +506,9 @@ NSArray<NSArray<POQuickSwitchEntry *> *> *POQuickSwitchBuildPages(
         return;
     }
 
-    presentationGeneration += 1;
     [self.layer removeAllAnimations];
     [self clearHoverAnimated:NO notifyDelegate:NO];
-    [self resetPagingInteraction];
+    hasLastGesturePoint = NO;
     [menuBackground clearGlassEffect];
     self.alpha = 0;
     self.transform = CGAffineTransformIdentity;
