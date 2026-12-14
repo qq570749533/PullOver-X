@@ -116,13 +116,22 @@ cp deps/roothide/roothide/roothide.h \
    deps/roothide/roothide/module.modulemap \
    /opt/theos/vendor/include/roothide/
 
-# ---- AltList framework stub ---------------------------------------------------
-mkdir -p /opt/theos/lib/iphone/roothide/AltList.framework \
-         /opt/theos/lib/iphone/rootless/AltList.framework
+# ---- AltList framework stub + headers ----------------------------------------
+# clang resolves <AltList/...h> through FRAMEWORK_SEARCH_PATHS and looks inside
+# the framework's Headers/ dir, so headers live next to each scheme's tbd stub.
+mkdir -p /opt/theos/lib/iphone/roothide/AltList.framework/Headers \
+         /opt/theos/lib/iphone/rootless/AltList.framework/Headers
 cp deps/altlist/roothide/AltList.framework/AltList.tbd \
    /opt/theos/lib/iphone/roothide/AltList.framework/AltList.tbd
 cp deps/altlist/rootless/AltList.framework/AltList.tbd \
    /opt/theos/lib/iphone/rootless/AltList.framework/AltList.tbd
+for S in roothide rootless; do
+  cp deps/altlist/Headers/AltList/*.h \
+     /opt/theos/lib/iphone/$S/AltList.framework/Headers/
+done
+# Vendor include fallback (header-search path, in addition to framework path).
+mkdir -p /opt/theos/vendor/include/AltList
+cp deps/altlist/Headers/AltList/*.h /opt/theos/vendor/include/AltList/
 
 # ---- Sanity check -------------------------------------------------------------
 ls /opt/theos/vendor/include/substrate.h \
@@ -133,6 +142,8 @@ ls /opt/theos/vendor/lib/iphone/roothide/libroothide.tbd \
    /opt/theos/vendor/lib/iphone/rootless/libroot.tbd
 ls /opt/theos/lib/iphone/roothide/AltList.framework/AltList.tbd \
    /opt/theos/lib/iphone/rootless/AltList.framework/AltList.tbd
+ls /opt/theos/lib/iphone/roothide/AltList.framework/Headers/ATLApplicationListMultiSelectionController.h
+ls /opt/theos/lib/iphone/rootless/AltList.framework/Headers/ATLApplicationListMultiSelectionController.h
 
 # ---- Build --------------------------------------------------------------------
 bash "$PACK_SCRIPT"
