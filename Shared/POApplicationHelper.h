@@ -27,6 +27,7 @@
 + (NSUserDefaults *)settingsDefaults;
 + (NSDictionary<NSString *, id> *)settings;
 + (void)reloadSettings;
++ (void)updateCachedSetting:(NSString *)key value:(id)value;
 + (BOOL)isEnabled;
 + (BOOL)isExternalURLRoutingEnabled;
 + (BOOL)isExternalURLRoutingTargetBundleId:(NSString *)bundleId;

@@ -338,6 +338,8 @@ typedef NS_ENUM(NSUInteger, POHandlePanIntent) {
         adjustHandle.layer.shadowOpacity = 0.30;
         adjustHandle.layer.shadowRadius = 3.0;
         adjustHandle.layer.shadowOffset = CGSizeZero;
+        adjustHandle.layer.shadowPath = [UIBezierPath bezierPathWithRoundedRect:adjustHandle.bounds
+                                                                  cornerRadius:8.0].CGPath;
         adjustHandle.userInteractionEnabled = YES;
         UIBlurEffect *adjustBlur = [UIBlurEffect effectWithStyle:UIBlurEffectStyleSystemThinMaterial];
         UIVisualEffectView *adjustBlurView = [[UIVisualEffectView alloc] initWithEffect:adjustBlur];
@@ -3115,7 +3117,8 @@ typedef NS_ENUM(NSUInteger, POHandlePanIntent) {
 -(void)po_writeSetting:(NSString *)key value:(CGFloat)value{
     NSUserDefaults *defaults = [POApplicationHelper settingsDefaults];
     [defaults setObject:@(value) forKey:key];
-    [POApplicationHelper reloadSettings];
+    // 拖动过程高频调用：只就地刷新该键缓存，不重建全量偏好快照。
+    [POApplicationHelper updateCachedSetting:key value:@(value)];
 }
 
 #pragma mark - 搜索面板

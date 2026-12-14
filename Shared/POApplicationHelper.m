@@ -406,6 +406,19 @@ static BOOL POIsRuntimeStateKey(NSString *key){
         [self updateExternalURLRoutingCacheWithSettings:POCachedSettings];
     }
 }
+
+// 高频交互路径（如拖动调整把手）下就地更新单个缓存键，避免每帧重建全量偏好快照；
+// 持久化仍由调用方写入 defaults，其余键保持不变。
++ (void)updateCachedSetting:(NSString *)key value:(id)value {
+    if (key.length == 0) {
+        return;
+    }
+    @synchronized (self) {
+        NSMutableDictionary *mut = [POCachedSettings mutableCopy] ?: [NSMutableDictionary dictionary];
+        mut[key] = value ?: [NSNull null];
+        POCachedSettings = [mut copy];
+    }
+}
 + (BOOL)boolSetting:(NSString *)key {
     return [[self settings][key] boolValue];
 }
