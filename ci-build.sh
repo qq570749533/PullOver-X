@@ -111,6 +111,13 @@ TBD
 cp /opt/theos/vendor/lib/libroot.tbd \
    /opt/theos/vendor/lib/iphone/rootless/libroot.tbd
 
+# ---- dm.pl packaging script (theos submodule, not cloned shallow) ------------
+# bin/dm.pl in theos is a symlink into vendor/dm.pl/dm.pl; the shallow clone
+# leaves that target empty, so the gmake package check reports "requires dm.pl".
+mkdir -p /opt/theos/vendor/dm.pl
+cp deps/dm.pl/dm.pl /opt/theos/vendor/dm.pl/dm.pl
+chmod +x /opt/theos/vendor/dm.pl/dm.pl
+
 # ---- roothide package scheme module -----------------------------------------
 # Mainline theos ships no roothide scheme; install the bundled module so the
 # gmake package step recognizes THEOS_PACKAGE_SCHEME=roothide.
