@@ -1,0 +1,1104 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 50;
+	objects = {
+	/* Begin PBXBuildFile section */
+		A20000000000000000000004 /* POExternalActivationCoordinator.m in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000003 /* POExternalActivationCoordinator.m */; };
+		A20000000000000000000007 /* POXExternalAPI.m in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000006 /* POXExternalAPI.m */; };
+		A2000000000000000000000A /* POCameraCompatibility.m in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000009 /* POCameraCompatibility.m */; };
+		A2000000000000000000000E /* BaseScrollView.m in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000D /* BaseScrollView.m */; };
+		A20000000000000000000011 /* POHandle.m in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000010 /* POHandle.m */; };
+		A20000000000000000000014 /* POXWindow.m in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000013 /* POXWindow.m */; };
+		A20000000000000000000017 /* PullOverViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000016 /* PullOverViewController.m */; };
+		A2000000000000000000001B /* POApplicationWhitelistController.m in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000001A /* POApplicationWhitelistController.m */; };
+		A2000000000000000000001E /* POSearchPresentation.m in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000001D /* POSearchPresentation.m */; };
+		A20000000000000000000020 /* POStepperTableCell.m in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000001F /* POStepperTableCell.m */; };
+		A20000000000000000000022 /* POTimeStepperTableCell.m in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000021 /* POTimeStepperTableCell.m */; };
+		A20000000000000000000025 /* PullOverXPreferencesController.m in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000024 /* PullOverXPreferencesController.m */; };
+		A20000000000000000000028 /* QSFavoritesPickerController.m in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000027 /* QSFavoritesPickerController.m */; };
+		A20000000000000000000030 /* POQuickSwitchDragCoordinator.m in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000002F /* POQuickSwitchDragCoordinator.m */; };
+		A20000000000000000000033 /* POQuickSwitchMenuBackgroundView.m in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000032 /* POQuickSwitchMenuBackgroundView.m */; };
+		A20000000000000000000037 /* QuickSwitchHorizontalBarView.m in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000036 /* QuickSwitchHorizontalBarView.m */; };
+		A2000000000000000000003A /* QuickSwitchTableView.m in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000039 /* QuickSwitchTableView.m */; };
+		A2000000000000000000003D /* QuickSwitchTableViewCell.m in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000003C /* QuickSwitchTableViewCell.m */; };
+		A20000000000000000000041 /* ContextHostManager.mm in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000040 /* ContextHostManager.mm */; };
+		A20000000000000000000045 /* POHostSessionController.mm in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000044 /* POHostSessionController.mm */; };
+		A20000000000000000000048 /* POSplitSessionController.m in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000047 /* POSplitSessionController.m */; };
+		A2000000000000000000004C /* POApplicationHelper.m in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000004B /* POApplicationHelper.m */; };
+		A2000000000000000000004D /* POApplicationHelper.m in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000004B /* POApplicationHelper.m */; };
+		A20000000000000000000051 /* POLocalization.m in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000050 /* POLocalization.m */; };
+		A20000000000000000000052 /* POLocalization.m in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000050 /* POLocalization.m */; };
+		A20000000000000000000057 /* POHammerItCompatibility.m in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000056 /* POHammerItCompatibility.m */; };
+		A2000000000000000000005A /* PullOverX.mm in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000059 /* PullOverX.mm */; };
+		A20000000000000000000067 /* PullOverXPreferences.plist in Resources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000066 /* PullOverXPreferences.plist */; };
+		A20000000000000000000069 /* PullOverXPreferencesIcon.png in Resources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000068 /* PullOverXPreferencesIcon.png */; };
+		A2000000000000000000006B /* PullOverXPreferencesIcon@2x.png in Resources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000006A /* PullOverXPreferencesIcon@2x.png */; };
+		A2000000000000000000006D /* PullOverXPreferencesIcon@3x.png in Resources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000006C /* PullOverXPreferencesIcon@3x.png */; };
+		A20000000000000000000070 /* PullOverXPreferences.strings in Resources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000006E /* PullOverXPreferences.strings */; };
+		A20000000000000000000073 /* Tweak.strings in Resources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000071 /* Tweak.strings */; };
+		A2000000000000000000007F /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A2000000000000000000007E /* Foundation.framework */; };
+		A20000000000000000000080 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A2000000000000000000007E /* Foundation.framework */; };
+		A20000000000000000000081 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A2000000000000000000007E /* Foundation.framework */; };
+		A20000000000000000000083 /* CoreFoundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A20000000000000000000082 /* CoreFoundation.framework */; };
+		A20000000000000000000084 /* CoreFoundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A20000000000000000000082 /* CoreFoundation.framework */; };
+		A20000000000000000000085 /* CoreFoundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A20000000000000000000082 /* CoreFoundation.framework */; };
+		A20000000000000000000087 /* UIKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A20000000000000000000086 /* UIKit.framework */; };
+		A20000000000000000000088 /* UIKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A20000000000000000000086 /* UIKit.framework */; };
+		A2000000000000000000008A /* CoreGraphics.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A20000000000000000000089 /* CoreGraphics.framework */; };
+		A2000000000000000000008B /* CoreGraphics.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A20000000000000000000089 /* CoreGraphics.framework */; };
+		A2000000000000000000008D /* QuartzCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A2000000000000000000008C /* QuartzCore.framework */; };
+		A2000000000000000000008E /* QuartzCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A2000000000000000000008C /* QuartzCore.framework */; };
+	/* End PBXBuildFile section */
+	/* Begin PBXFileReference section */
+		A20000000000000000000002 /* POExternalActivationCoordinator.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = "POExternalActivationCoordinator.h"; path = "POExternalActivationCoordinator.h"; sourceTree = "<group>"; };
+		A20000000000000000000003 /* POExternalActivationCoordinator.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = "POExternalActivationCoordinator.m"; path = "POExternalActivationCoordinator.m"; sourceTree = "<group>"; };
+		A20000000000000000000005 /* POXExternalAPI.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = "POXExternalAPI.h"; path = "POXExternalAPI.h"; sourceTree = "<group>"; };
+		A20000000000000000000006 /* POXExternalAPI.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = "POXExternalAPI.m"; path = "POXExternalAPI.m"; sourceTree = "<group>"; };
+		A20000000000000000000009 /* POCameraCompatibility.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = "POCameraCompatibility.m"; path = "POCameraCompatibility.m"; sourceTree = "<group>"; };
+		A2000000000000000000000C /* BaseScrollView.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = "BaseScrollView.h"; path = "BaseScrollView.h"; sourceTree = "<group>"; };
+		A2000000000000000000000D /* BaseScrollView.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = "BaseScrollView.m"; path = "BaseScrollView.m"; sourceTree = "<group>"; };
+		A2000000000000000000000F /* POHandle.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = "POHandle.h"; path = "POHandle.h"; sourceTree = "<group>"; };
+		A20000000000000000000010 /* POHandle.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = "POHandle.m"; path = "POHandle.m"; sourceTree = "<group>"; };
+		A20000000000000000000012 /* POXWindow.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = "POXWindow.h"; path = "POXWindow.h"; sourceTree = "<group>"; };
+		A20000000000000000000013 /* POXWindow.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = "POXWindow.m"; path = "POXWindow.m"; sourceTree = "<group>"; };
+		A20000000000000000000015 /* PullOverViewController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = "PullOverViewController.h"; path = "PullOverViewController.h"; sourceTree = "<group>"; };
+		A20000000000000000000016 /* PullOverViewController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = "PullOverViewController.m"; path = "PullOverViewController.m"; sourceTree = "<group>"; };
+		A20000000000000000000019 /* POApplicationWhitelistController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = "POApplicationWhitelistController.h"; path = "POApplicationWhitelistController.h"; sourceTree = "<group>"; };
+		A2000000000000000000001A /* POApplicationWhitelistController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = "POApplicationWhitelistController.m"; path = "POApplicationWhitelistController.m"; sourceTree = "<group>"; };
+		A2000000000000000000001C /* POSearchPresentation.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = "POSearchPresentation.h"; path = "POSearchPresentation.h"; sourceTree = "<group>"; };
+		A2000000000000000000001D /* POSearchPresentation.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = "POSearchPresentation.m"; path = "POSearchPresentation.m"; sourceTree = "<group>"; };
+		A2000000000000000000001F /* POStepperTableCell.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = "POStepperTableCell.m"; path = "POStepperTableCell.m"; sourceTree = "<group>"; };
+		A20000000000000000000021 /* POTimeStepperTableCell.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = "POTimeStepperTableCell.m"; path = "POTimeStepperTableCell.m"; sourceTree = "<group>"; };
+		A20000000000000000000023 /* PullOverXPreferencesController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = "PullOverXPreferencesController.h"; path = "PullOverXPreferencesController.h"; sourceTree = "<group>"; };
+		A20000000000000000000024 /* PullOverXPreferencesController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = "PullOverXPreferencesController.m"; path = "PullOverXPreferencesController.m"; sourceTree = "<group>"; };
+		A20000000000000000000026 /* QSFavoritesPickerController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = "QSFavoritesPickerController.h"; path = "QSFavoritesPickerController.h"; sourceTree = "<group>"; };
+		A20000000000000000000027 /* QSFavoritesPickerController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = "QSFavoritesPickerController.m"; path = "QSFavoritesPickerController.m"; sourceTree = "<group>"; };
+		A2000000000000000000002A /* FBSOrientationObserver.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = "FBSOrientationObserver.h"; path = "FBSOrientationObserver.h"; sourceTree = "<group>"; };
+		A2000000000000000000002B /* FBSOrientationUpdate.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = "FBSOrientationUpdate.h"; path = "FBSOrientationUpdate.h"; sourceTree = "<group>"; };
+		A2000000000000000000002C /* SpringBoardInterfaces.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = "SpringBoardInterfaces.h"; path = "SpringBoardInterfaces.h"; sourceTree = "<group>"; };
+		A2000000000000000000002E /* POQuickSwitchDragCoordinator.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = "POQuickSwitchDragCoordinator.h"; path = "POQuickSwitchDragCoordinator.h"; sourceTree = "<group>"; };
+		A2000000000000000000002F /* POQuickSwitchDragCoordinator.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = "POQuickSwitchDragCoordinator.m"; path = "POQuickSwitchDragCoordinator.m"; sourceTree = "<group>"; };
+		A20000000000000000000031 /* POQuickSwitchMenuBackgroundView.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = "POQuickSwitchMenuBackgroundView.h"; path = "POQuickSwitchMenuBackgroundView.h"; sourceTree = "<group>"; };
+		A20000000000000000000032 /* POQuickSwitchMenuBackgroundView.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = "POQuickSwitchMenuBackgroundView.m"; path = "POQuickSwitchMenuBackgroundView.m"; sourceTree = "<group>"; };
+		A20000000000000000000034 /* POQuickSwitchMetrics.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = "POQuickSwitchMetrics.h"; path = "POQuickSwitchMetrics.h"; sourceTree = "<group>"; };
+		A20000000000000000000035 /* QuickSwitchHorizontalBarView.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = "QuickSwitchHorizontalBarView.h"; path = "QuickSwitchHorizontalBarView.h"; sourceTree = "<group>"; };
+		A20000000000000000000036 /* QuickSwitchHorizontalBarView.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = "QuickSwitchHorizontalBarView.m"; path = "QuickSwitchHorizontalBarView.m"; sourceTree = "<group>"; };
+		A20000000000000000000038 /* QuickSwitchTableView.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = "QuickSwitchTableView.h"; path = "QuickSwitchTableView.h"; sourceTree = "<group>"; };
+		A20000000000000000000039 /* QuickSwitchTableView.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = "QuickSwitchTableView.m"; path = "QuickSwitchTableView.m"; sourceTree = "<group>"; };
+		A2000000000000000000003B /* QuickSwitchTableViewCell.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = "QuickSwitchTableViewCell.h"; path = "QuickSwitchTableViewCell.h"; sourceTree = "<group>"; };
+		A2000000000000000000003C /* QuickSwitchTableViewCell.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = "QuickSwitchTableViewCell.m"; path = "QuickSwitchTableViewCell.m"; sourceTree = "<group>"; };
+		A2000000000000000000003F /* ContextHostManager.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = "ContextHostManager.h"; path = "ContextHostManager.h"; sourceTree = "<group>"; };
+		A20000000000000000000040 /* ContextHostManager.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; name = "ContextHostManager.mm"; path = "ContextHostManager.mm"; sourceTree = "<group>"; };
+		A20000000000000000000042 /* ContextInterfaces.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = "ContextInterfaces.h"; path = "ContextInterfaces.h"; sourceTree = "<group>"; };
+		A20000000000000000000043 /* POHostSessionController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = "POHostSessionController.h"; path = "POHostSessionController.h"; sourceTree = "<group>"; };
+		A20000000000000000000044 /* POHostSessionController.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; name = "POHostSessionController.mm"; path = "POHostSessionController.mm"; sourceTree = "<group>"; };
+		A20000000000000000000046 /* POSplitSessionController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = "POSplitSessionController.h"; path = "POSplitSessionController.h"; sourceTree = "<group>"; };
+		A20000000000000000000047 /* POSplitSessionController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = "POSplitSessionController.m"; path = "POSplitSessionController.m"; sourceTree = "<group>"; };
+		A2000000000000000000004A /* POApplicationHelper.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = "POApplicationHelper.h"; path = "POApplicationHelper.h"; sourceTree = "<group>"; };
+		A2000000000000000000004B /* POApplicationHelper.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = "POApplicationHelper.m"; path = "POApplicationHelper.m"; sourceTree = "<group>"; };
+		A2000000000000000000004E /* POCameraGrantState.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = "POCameraGrantState.h"; path = "POCameraGrantState.h"; sourceTree = "<group>"; };
+		A2000000000000000000004F /* POLocalization.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = "POLocalization.h"; path = "POLocalization.h"; sourceTree = "<group>"; };
+		A20000000000000000000050 /* POLocalization.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = "POLocalization.m"; path = "POLocalization.m"; sourceTree = "<group>"; };
+		A20000000000000000000053 /* POWindowGeometry.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = "POWindowGeometry.h"; path = "POWindowGeometry.h"; sourceTree = "<group>"; };
+		A20000000000000000000054 /* POPPath.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = "POPPath.h"; path = "POPPath.h"; sourceTree = "<group>"; };
+		A20000000000000000000056 /* POHammerItCompatibility.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = "POHammerItCompatibility.m"; path = "POHammerItCompatibility.m"; sourceTree = "<group>"; };
+		A20000000000000000000058 /* PODirectionResolver.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = "PODirectionResolver.h"; path = "PODirectionResolver.h"; sourceTree = "<group>"; };
+		A20000000000000000000059 /* PullOverX.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; name = "PullOverX.mm"; path = "PullOverX.mm"; sourceTree = "<group>"; };
+		A2000000000000000000005D /* postinst */ = {isa = PBXFileReference; lastKnownFileType = text; name = "postinst"; path = "postinst"; sourceTree = "<group>"; };
+		A20000000000000000000061 /* PullOverX.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = "PullOverX.plist"; path = "PullOverX.plist"; sourceTree = "<group>"; };
+		A20000000000000000000062 /* PullOverXCamera.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = "PullOverXCamera.plist"; path = "PullOverXCamera.plist"; sourceTree = "<group>"; };
+		A20000000000000000000065 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = "Info.plist"; path = "Info.plist"; sourceTree = "<group>"; };
+		A20000000000000000000066 /* PullOverXPreferences.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = "PullOverXPreferences.plist"; path = "PullOverXPreferences.plist"; sourceTree = "<group>"; };
+		A20000000000000000000068 /* PullOverXPreferencesIcon.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; name = "PullOverXPreferencesIcon.png"; path = "PullOverXPreferencesIcon.png"; sourceTree = "<group>"; };
+		A2000000000000000000006A /* PullOverXPreferencesIcon@2x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; name = "PullOverXPreferencesIcon@2x.png"; path = "PullOverXPreferencesIcon@2x.png"; sourceTree = "<group>"; };
+		A2000000000000000000006C /* PullOverXPreferencesIcon@3x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; name = "PullOverXPreferencesIcon@3x.png"; path = "PullOverXPreferencesIcon@3x.png"; sourceTree = "<group>"; };
+		A2000000000000000000006F /* PullOverXPreferences.strings */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "PullOverXPreferences.strings"; path = "layout/Library/PreferenceBundles/PullOverXPreferences.bundle/zh-Hans.lproj/PullOverXPreferences.strings"; sourceTree = "<group>"; };
+		A20000000000000000000072 /* Tweak.strings */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "Tweak.strings"; path = "layout/Library/PreferenceBundles/PullOverXPreferences.bundle/zh-Hans.lproj/Tweak.strings"; sourceTree = "<group>"; };
+		A20000000000000000000076 /* PullOverXPreferences.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = "PullOverXPreferences.plist"; path = "PullOverXPreferences.plist"; sourceTree = "<group>"; };
+		A20000000000000000000077 /* control */ = {isa = PBXFileReference; lastKnownFileType = text; name = "control"; path = "control"; sourceTree = "<group>"; };
+		A20000000000000000000078 /* Makefile */ = {isa = PBXFileReference; lastKnownFileType = text; name = "Makefile"; path = "Makefile"; sourceTree = "<group>"; };
+		A20000000000000000000079 /* rootless.sh */ = {isa = PBXFileReference; lastKnownFileType = text; name = "rootless.sh"; path = "rootless.sh"; sourceTree = "<group>"; };
+		A2000000000000000000007A /* roothide.sh */ = {isa = PBXFileReference; lastKnownFileType = text; name = "roothide.sh"; path = "roothide.sh"; sourceTree = "<group>"; };
+		A2000000000000000000007B /* README.md */ = {isa = PBXFileReference; lastKnownFileType = text; name = "README.md"; path = "README.md"; sourceTree = "<group>"; };
+		A2000000000000000000007C /* LICENSE */ = {isa = PBXFileReference; lastKnownFileType = text; name = "LICENSE"; path = "LICENSE"; sourceTree = "<group>"; };
+		A2000000000000000000007E /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = text; name = "Foundation.framework.framework"; path = "System/Library/Frameworks/Foundation.framework.framework"; sourceTree = SDKROOT; };
+		A20000000000000000000082 /* CoreFoundation.framework */ = {isa = PBXFileReference; lastKnownFileType = text; name = "CoreFoundation.framework.framework"; path = "System/Library/Frameworks/CoreFoundation.framework.framework"; sourceTree = SDKROOT; };
+		A20000000000000000000086 /* UIKit.framework */ = {isa = PBXFileReference; lastKnownFileType = text; name = "UIKit.framework.framework"; path = "System/Library/Frameworks/UIKit.framework.framework"; sourceTree = SDKROOT; };
+		A20000000000000000000089 /* CoreGraphics.framework */ = {isa = PBXFileReference; lastKnownFileType = text; name = "CoreGraphics.framework.framework"; path = "System/Library/Frameworks/CoreGraphics.framework.framework"; sourceTree = SDKROOT; };
+		A2000000000000000000008C /* QuartzCore.framework */ = {isa = PBXFileReference; lastKnownFileType = text; name = "QuartzCore.framework.framework"; path = "System/Library/Frameworks/QuartzCore.framework.framework"; sourceTree = SDKROOT; };
+		A20000000000000000000090 /* PullOverX.dylib */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.dylib"; includeInIndex = 0; path = "PullOverX.dylib"; sourceTree = BUILT_PRODUCTS_DIR; };
+		A20000000000000000000091 /* PullOverXCamera.dylib */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.dylib"; includeInIndex = 0; path = "PullOverXCamera.dylib"; sourceTree = BUILT_PRODUCTS_DIR; };
+		A20000000000000000000092 /* PullOverXPreferences.bundle */ = {isa = PBXFileReference; explicitFileType = "wrapper.cfbundle"; includeInIndex = 0; path = "PullOverXPreferences.bundle"; sourceTree = BUILT_PRODUCTS_DIR; };
+	/* End PBXFileReference section */
+	/* Begin PBXGroup section */
+		A20000000000000000000001 = {
+			isa = PBXGroup;
+			children = (
+				A20000000000000000000002 /* POExternalActivationCoordinator.h */,
+				A20000000000000000000003 /* POExternalActivationCoordinator.m */,
+				A20000000000000000000005 /* POXExternalAPI.h */,
+				A20000000000000000000006 /* POXExternalAPI.m */
+			);
+			path = Activation;
+			sourceTree = "<group>";
+		};
+		A20000000000000000000008 = {
+			isa = PBXGroup;
+			children = (
+				A20000000000000000000009 /* POCameraCompatibility.m */
+			);
+			path = Camera;
+			sourceTree = "<group>";
+		};
+		A2000000000000000000000B = {
+			isa = PBXGroup;
+			children = (
+				A2000000000000000000000C /* BaseScrollView.h */,
+				A2000000000000000000000D /* BaseScrollView.m */,
+				A2000000000000000000000F /* POHandle.h */,
+				A20000000000000000000010 /* POHandle.m */,
+				A20000000000000000000012 /* POXWindow.h */,
+				A20000000000000000000013 /* POXWindow.m */,
+				A20000000000000000000015 /* PullOverViewController.h */,
+				A20000000000000000000016 /* PullOverViewController.m */
+			);
+			path = Overlay;
+			sourceTree = "<group>";
+		};
+		A20000000000000000000018 = {
+			isa = PBXGroup;
+			children = (
+				A20000000000000000000019 /* POApplicationWhitelistController.h */,
+				A2000000000000000000001A /* POApplicationWhitelistController.m */,
+				A2000000000000000000001C /* POSearchPresentation.h */,
+				A2000000000000000000001D /* POSearchPresentation.m */,
+				A2000000000000000000001F /* POStepperTableCell.m */,
+				A20000000000000000000021 /* POTimeStepperTableCell.m */,
+				A20000000000000000000023 /* PullOverXPreferencesController.h */,
+				A20000000000000000000024 /* PullOverXPreferencesController.m */,
+				A20000000000000000000026 /* QSFavoritesPickerController.h */,
+				A20000000000000000000027 /* QSFavoritesPickerController.m */
+			);
+			path = Preferences;
+			sourceTree = "<group>";
+		};
+		A20000000000000000000029 = {
+			isa = PBXGroup;
+			children = (
+				A2000000000000000000002A /* FBSOrientationObserver.h */,
+				A2000000000000000000002B /* FBSOrientationUpdate.h */,
+				A2000000000000000000002C /* SpringBoardInterfaces.h */
+			);
+			path = PrivateInterfaces;
+			sourceTree = "<group>";
+		};
+		A2000000000000000000002D = {
+			isa = PBXGroup;
+			children = (
+				A2000000000000000000002E /* POQuickSwitchDragCoordinator.h */,
+				A2000000000000000000002F /* POQuickSwitchDragCoordinator.m */,
+				A20000000000000000000031 /* POQuickSwitchMenuBackgroundView.h */,
+				A20000000000000000000032 /* POQuickSwitchMenuBackgroundView.m */,
+				A20000000000000000000034 /* POQuickSwitchMetrics.h */,
+				A20000000000000000000035 /* QuickSwitchHorizontalBarView.h */,
+				A20000000000000000000036 /* QuickSwitchHorizontalBarView.m */,
+				A20000000000000000000038 /* QuickSwitchTableView.h */,
+				A20000000000000000000039 /* QuickSwitchTableView.m */,
+				A2000000000000000000003B /* QuickSwitchTableViewCell.h */,
+				A2000000000000000000003C /* QuickSwitchTableViewCell.m */
+			);
+			path = QuickSwitch;
+			sourceTree = "<group>";
+		};
+		A2000000000000000000003E = {
+			isa = PBXGroup;
+			children = (
+				A2000000000000000000003F /* ContextHostManager.h */,
+				A20000000000000000000040 /* ContextHostManager.mm */,
+				A20000000000000000000042 /* ContextInterfaces.h */,
+				A20000000000000000000043 /* POHostSessionController.h */,
+				A20000000000000000000044 /* POHostSessionController.mm */,
+				A20000000000000000000046 /* POSplitSessionController.h */,
+				A20000000000000000000047 /* POSplitSessionController.m */
+			);
+			path = SceneHosting;
+			sourceTree = "<group>";
+		};
+		A20000000000000000000049 = {
+			isa = PBXGroup;
+			children = (
+				A2000000000000000000004A /* POApplicationHelper.h */,
+				A2000000000000000000004B /* POApplicationHelper.m */,
+				A2000000000000000000004E /* POCameraGrantState.h */,
+				A2000000000000000000004F /* POLocalization.h */,
+				A20000000000000000000050 /* POLocalization.m */,
+				A20000000000000000000053 /* POWindowGeometry.h */,
+				A20000000000000000000054 /* POPPath.h */
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		A20000000000000000000055 = {
+			isa = PBXGroup;
+			children = (
+				A20000000000000000000056 /* POHammerItCompatibility.m */,
+				A20000000000000000000058 /* PODirectionResolver.h */,
+				A20000000000000000000059 /* PullOverX.mm */
+			);
+			path = SpringBoard;
+			sourceTree = "<group>";
+		};
+		A2000000000000000000005C = {
+			isa = PBXGroup;
+			children = (
+				A2000000000000000000005D /* postinst */
+			);
+			path = DEBIAN;
+			sourceTree = "<group>";
+		};
+		A20000000000000000000060 = {
+			isa = PBXGroup;
+			children = (
+				A20000000000000000000061 /* PullOverX.plist */,
+				A20000000000000000000062 /* PullOverXCamera.plist */
+			);
+			path = DynamicLibraries;
+			sourceTree = "<group>";
+		};
+		A2000000000000000000005F = {
+			isa = PBXGroup;
+			children = (
+				A20000000000000000000060 /* A20000000000000000000060 */
+			);
+			path = MobileSubstrate;
+			sourceTree = "<group>";
+		};
+		A20000000000000000000064 = {
+			isa = PBXGroup;
+			children = (
+				A20000000000000000000065 /* Info.plist */,
+				A20000000000000000000066 /* PullOverXPreferences.plist */,
+				A20000000000000000000068 /* PullOverXPreferencesIcon.png */,
+				A2000000000000000000006A /* PullOverXPreferencesIcon@2x.png */,
+				A2000000000000000000006C /* PullOverXPreferencesIcon@3x.png */,
+				A2000000000000000000006E /* PullOverXPreferences.strings */,
+				A20000000000000000000071 /* Tweak.strings */
+			);
+			path = PullOverXPreferences.bundle;
+			sourceTree = "<group>";
+		};
+		A20000000000000000000063 = {
+			isa = PBXGroup;
+			children = (
+				A20000000000000000000064 /* A20000000000000000000064 */
+			);
+			path = PreferenceBundles;
+			sourceTree = "<group>";
+		};
+		A20000000000000000000075 = {
+			isa = PBXGroup;
+			children = (
+				A20000000000000000000076 /* PullOverXPreferences.plist */
+			);
+			path = Preferences;
+			sourceTree = "<group>";
+		};
+		A20000000000000000000074 = {
+			isa = PBXGroup;
+			children = (
+				A20000000000000000000075 /* A20000000000000000000075 */
+			);
+			path = PreferenceLoader;
+			sourceTree = "<group>";
+		};
+		A2000000000000000000005E = {
+			isa = PBXGroup;
+			children = (
+				A2000000000000000000005F /* A2000000000000000000005F */,
+				A20000000000000000000063 /* A20000000000000000000063 */,
+				A20000000000000000000074 /* A20000000000000000000074 */
+			);
+			path = Library;
+			sourceTree = "<group>";
+		};
+		A2000000000000000000005B = {
+			isa = PBXGroup;
+			children = (
+				A2000000000000000000005C /* A2000000000000000000005C */,
+				A2000000000000000000005E /* A2000000000000000000005E */
+			);
+			path = layout;
+			sourceTree = "<group>";
+		};
+		A2000000000000000000007D = {
+			isa = PBXGroup;
+			children = (
+				A2000000000000000000007E /* Foundation.framework */,
+				A20000000000000000000082 /* CoreFoundation.framework */,
+				A20000000000000000000086 /* UIKit.framework */,
+				A20000000000000000000089 /* CoreGraphics.framework */,
+				A2000000000000000000008C /* QuartzCore.framework */
+			);
+			name = Frameworks;
+			path = Frameworks;
+			sourceTree = "<group>";
+		};
+		A2000000000000000000008F = {
+			isa = PBXGroup;
+			children = (
+				A20000000000000000000090 /* PullOverX.dylib */,
+				A20000000000000000000091 /* PullOverXCamera.dylib */,
+				A20000000000000000000092 /* PullOverXPreferences.bundle */
+			);
+			name = Products;
+			path = Products;
+			sourceTree = "<group>";
+		};
+		A20000000000000000000093 = {
+			isa = PBXGroup;
+			children = (
+				A20000000000000000000001 /* A20000000000000000000001 */,
+				A20000000000000000000008 /* A20000000000000000000008 */,
+				A2000000000000000000000B /* A2000000000000000000000B */,
+				A20000000000000000000018 /* A20000000000000000000018 */,
+				A20000000000000000000029 /* A20000000000000000000029 */,
+				A2000000000000000000002D /* A2000000000000000000002D */,
+				A2000000000000000000003E /* A2000000000000000000003E */,
+				A20000000000000000000049 /* A20000000000000000000049 */,
+				A20000000000000000000055 /* A20000000000000000000055 */,
+				A2000000000000000000005B /* A2000000000000000000005B */,
+				A20000000000000000000077 /* control */,
+				A20000000000000000000078 /* Makefile */,
+				A20000000000000000000079 /* rootless.sh */,
+				A2000000000000000000007A /* roothide.sh */,
+				A2000000000000000000007B /* README.md */,
+				A2000000000000000000007C /* LICENSE */
+			);
+			sourceTree = "<group>";
+		};
+	/* End PBXGroup section */
+	/* Begin PBXVariantGroup section */
+		A2000000000000000000006E /* PullOverXPreferences.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				A2000000000000000000006F
+			);
+			name = PullOverXPreferences.strings;
+			sourceTree = "<group>";
+		};
+		A20000000000000000000071 /* Tweak.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				A20000000000000000000072
+			);
+			name = Tweak.strings;
+			sourceTree = "<group>";
+		};
+	/* End PBXVariantGroup section */
+	/* Begin PBXSourcesBuildPhase section */
+		A20000000000000000000094 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A20000000000000000000004,
+				A20000000000000000000007,
+				A2000000000000000000000E,
+				A20000000000000000000011,
+				A20000000000000000000014,
+				A20000000000000000000017,
+				A20000000000000000000030,
+				A20000000000000000000033,
+				A20000000000000000000037,
+				A2000000000000000000003A,
+				A2000000000000000000003D,
+				A20000000000000000000041,
+				A20000000000000000000045,
+				A20000000000000000000048,
+				A2000000000000000000004C,
+				A20000000000000000000051,
+				A20000000000000000000057,
+				A2000000000000000000005A
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A20000000000000000000096 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A2000000000000000000000A
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A20000000000000000000098 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A2000000000000000000001B,
+				A2000000000000000000001E,
+				A20000000000000000000020,
+				A20000000000000000000022,
+				A20000000000000000000025,
+				A20000000000000000000028,
+				A2000000000000000000004D,
+				A20000000000000000000052
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+	/* End PBXSourcesBuildPhase section */
+	/* Begin PBXFrameworksBuildPhase section */
+		A20000000000000000000095 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A2000000000000000000007F,
+				A20000000000000000000083,
+				A20000000000000000000087,
+				A2000000000000000000008A,
+				A2000000000000000000008D
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A20000000000000000000097 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A20000000000000000000081,
+				A20000000000000000000085
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A20000000000000000000099 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A20000000000000000000080,
+				A20000000000000000000084,
+				A20000000000000000000088,
+				A2000000000000000000008B,
+				A2000000000000000000008E
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+	/* End PBXFrameworksBuildPhase section */
+	/* Begin PBXResourcesBuildPhase section */
+		A2000000000000000000009A /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A20000000000000000000067,
+				A20000000000000000000069,
+				A2000000000000000000006B,
+				A2000000000000000000006D,
+				A20000000000000000000070,
+				A20000000000000000000073
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+	/* End PBXResourcesBuildPhase section */
+	/* Begin PBXContainerItemProxy section */
+		A2000000000000000000009C /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A2000000000000000000009B /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = D1AEF6867E30A2EC8D1DBD73;
+		};
+		A2000000000000000000009E /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A2000000000000000000009B /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = C71516D7225C676A0021ADB8;
+		};
+	/* End PBXContainerItemProxy section */
+	/* Begin PBXTargetDependency section */
+		A2000000000000000000009D /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = D1AEF6867E30A2EC8D1DBD73;
+			targetProxy = A2000000000000000000009C /* PBXContainerItemProxy */;
+		};
+		A2000000000000000000009F /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = C71516D7225C676A0021ADB8;
+			targetProxy = A2000000000000000000009E /* PBXContainerItemProxy */;
+		};
+	/* End PBXTargetDependency section */
+	/* Begin PBXNativeTarget section */
+		737F436330C23D0000470BDA /* PullOverX */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A200000000000000000000A0;
+			buildPhases = (
+				A20000000000000000000094,
+				A20000000000000000000095
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A2000000000000000000009D,
+				A2000000000000000000009F
+			);
+			name = PullOverX;
+			productName = PullOverX;
+			productReference = A20000000000000000000090;
+			productType = "com.apple.product-type.library.dynamic";
+		};
+		D1AEF6867E30A2EC8D1DBD73 /* PullOverXCamera */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A200000000000000000000A1;
+			buildPhases = (
+				A20000000000000000000096,
+				A20000000000000000000097
+			);
+			buildRules = (
+			);
+			dependencies = (
+				
+			);
+			name = PullOverXCamera;
+			productName = PullOverXCamera;
+			productReference = A20000000000000000000091;
+			productType = "com.apple.product-type.library.dynamic";
+		};
+		C71516D7225C676A0021ADB8 /* PullOverXPreferences */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A200000000000000000000A2;
+			buildPhases = (
+				A20000000000000000000098,
+				A20000000000000000000099,
+				A2000000000000000000009A
+			);
+			buildRules = (
+			);
+			dependencies = (
+				
+			);
+			name = PullOverXPreferences;
+			productName = PullOverXPreferences;
+			productReference = A20000000000000000000092;
+			productType = "com.apple.product-type.bundle";
+		};
+	/* End PBXNativeTarget section */
+	/* Begin XCBuildConfiguration section */
+		A200000000000000000000A3 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ARCHS = (
+			"arm64",
+			"arm64e"
+		);
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++17";
+				CLANG_ENABLE_MODULES = "YES";
+				CLANG_ENABLE_OBJC_ARC = "YES";
+				CLANG_WARN_DOCUMENTATION_COMMENTS = "YES";
+				CODE_SIGNING_ALLOWED = "NO";
+				CODE_SIGNING_REQUIRED = "NO";
+				CODE_SIGN_IDENTITY = "";
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_BITCODE = "NO";
+				ENABLE_USER_SCRIPT_SANDBOXING = "YES";
+				EXECUTABLE_PREFIX = "";
+				FRAMEWORK_SEARCH_PATHS = (
+			"$(inherited)",
+			"$(THEOS_ROOT)/vendor/lib/iphone/$(TWEAK_PACKAGE_SCHEME)"
+		);
+				GCC_C_LANGUAGE_STANDARD = "gnu17";
+				GCC_GENERATE_DEBUGGING_SYMBOLS = "YES";
+				GCC_SYMBOLS_PRIVATE_EXTERN = "YES";
+				GCC_WARN_UNDECLARED_SELECTOR = "YES";
+				GCC_WARN_UNUSED_FUNCTION = "YES";
+				GCC_WARN_UNUSED_VARIABLE = "YES";
+				HEADER_SEARCH_PATHS = (
+			"$(inherited)",
+			"\"$(THEOS_ROOT)/vendor/include\""
+		);
+				INSTALL_PATH = "/Library/MobileSubstrate/DynamicLibraries";
+				IPHONEOS_DEPLOYMENT_TARGET = "15.0";
+				LIBRARY_SEARCH_PATHS = (
+			"$(inherited)",
+			"\"$(THEOS_ROOT)/vendor/lib/iphone/$(TWEAK_PACKAGE_SCHEME)\""
+		);
+				ONLY_ACTIVE_ARCH = "NO";
+				OTHER_LDFLAGS = (
+			"$(inherited)",
+			"-Wl,-dead_strip_dylibs"
+		);
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = "iphoneos";
+				SKIP_INSTALL = "YES";
+				SUPPORTED_PLATFORMS = "iphoneos";
+				THEOS_ROOT = "/opt/theos";
+				GCC_OPTIMIZATION_LEVEL = "0";
+				GCC_PREPROCESSOR_DEFINITIONS = (
+			"$(inherited)",
+			"DEBUG=1",
+			"THEOS_PACKAGE_SCHEME_ROOTLESS=1"
+		);
+				LD_DYLIB_INSTALL_NAME = "@rpath/$(EXECUTABLE_NAME)";
+				LD_RUNPATH_SEARCH_PATHS = (
+			"$(inherited)",
+			"/var/jb/Library/Frameworks",
+			"/var/jb/usr/lib",
+			"@loader_path/.jbroot/Library/Frameworks",
+			"@loader_path/.jbroot/usr/lib"
+		);
+				TWEAK_PACKAGE_SCHEME = "rootless";
+				TWEAK_PATH_LIBRARY = "root";
+			};
+			name = Debug;
+		};
+		A200000000000000000000A4 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ARCHS = (
+			"arm64",
+			"arm64e"
+		);
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++17";
+				CLANG_ENABLE_MODULES = "YES";
+				CLANG_ENABLE_OBJC_ARC = "YES";
+				CLANG_WARN_DOCUMENTATION_COMMENTS = "YES";
+				CODE_SIGNING_ALLOWED = "NO";
+				CODE_SIGNING_REQUIRED = "NO";
+				CODE_SIGN_IDENTITY = "";
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_BITCODE = "NO";
+				ENABLE_USER_SCRIPT_SANDBOXING = "YES";
+				EXECUTABLE_PREFIX = "";
+				FRAMEWORK_SEARCH_PATHS = (
+			"$(inherited)",
+			"$(THEOS_ROOT)/vendor/lib/iphone/$(TWEAK_PACKAGE_SCHEME)"
+		);
+				GCC_C_LANGUAGE_STANDARD = "gnu17";
+				GCC_GENERATE_DEBUGGING_SYMBOLS = "YES";
+				GCC_SYMBOLS_PRIVATE_EXTERN = "YES";
+				GCC_WARN_UNDECLARED_SELECTOR = "YES";
+				GCC_WARN_UNUSED_FUNCTION = "YES";
+				GCC_WARN_UNUSED_VARIABLE = "YES";
+				HEADER_SEARCH_PATHS = (
+			"$(inherited)",
+			"\"$(THEOS_ROOT)/vendor/include\""
+		);
+				INSTALL_PATH = "/Library/MobileSubstrate/DynamicLibraries";
+				IPHONEOS_DEPLOYMENT_TARGET = "15.0";
+				LIBRARY_SEARCH_PATHS = (
+			"$(inherited)",
+			"\"$(THEOS_ROOT)/vendor/lib/iphone/$(TWEAK_PACKAGE_SCHEME)\""
+		);
+				ONLY_ACTIVE_ARCH = "NO";
+				OTHER_LDFLAGS = (
+			"$(inherited)",
+			"-Wl,-dead_strip_dylibs"
+		);
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = "iphoneos";
+				SKIP_INSTALL = "YES";
+				SUPPORTED_PLATFORMS = "iphoneos";
+				THEOS_ROOT = "/opt/theos";
+				GCC_OPTIMIZATION_LEVEL = "s";
+				GCC_PREPROCESSOR_DEFINITIONS = (
+			"$(inherited)",
+			"THEOS_PACKAGE_SCHEME_ROOTLESS=1"
+		);
+				LD_DYLIB_INSTALL_NAME = "@rpath/$(EXECUTABLE_NAME)";
+				LD_RUNPATH_SEARCH_PATHS = (
+			"$(inherited)",
+			"/var/jb/Library/Frameworks",
+			"/var/jb/usr/lib",
+			"@loader_path/.jbroot/Library/Frameworks",
+			"@loader_path/.jbroot/usr/lib"
+		);
+				TWEAK_PACKAGE_SCHEME = "rootless";
+				TWEAK_PATH_LIBRARY = "root";
+			};
+			name = Release;
+		};
+		A200000000000000000000A5 /* RootHide */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ARCHS = (
+			"arm64",
+			"arm64e"
+		);
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++17";
+				CLANG_ENABLE_MODULES = "YES";
+				CLANG_ENABLE_OBJC_ARC = "YES";
+				CLANG_WARN_DOCUMENTATION_COMMENTS = "YES";
+				CODE_SIGNING_ALLOWED = "NO";
+				CODE_SIGNING_REQUIRED = "NO";
+				CODE_SIGN_IDENTITY = "";
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_BITCODE = "NO";
+				ENABLE_USER_SCRIPT_SANDBOXING = "YES";
+				EXECUTABLE_PREFIX = "";
+				FRAMEWORK_SEARCH_PATHS = (
+			"$(inherited)",
+			"$(THEOS_ROOT)/vendor/lib/iphone/$(TWEAK_PACKAGE_SCHEME)"
+		);
+				GCC_C_LANGUAGE_STANDARD = "gnu17";
+				GCC_GENERATE_DEBUGGING_SYMBOLS = "YES";
+				GCC_SYMBOLS_PRIVATE_EXTERN = "YES";
+				GCC_WARN_UNDECLARED_SELECTOR = "YES";
+				GCC_WARN_UNUSED_FUNCTION = "YES";
+				GCC_WARN_UNUSED_VARIABLE = "YES";
+				HEADER_SEARCH_PATHS = (
+			"$(inherited)",
+			"\"$(THEOS_ROOT)/vendor/include\""
+		);
+				INSTALL_PATH = "/Library/MobileSubstrate/DynamicLibraries";
+				IPHONEOS_DEPLOYMENT_TARGET = "15.0";
+				LIBRARY_SEARCH_PATHS = (
+			"$(inherited)",
+			"\"$(THEOS_ROOT)/vendor/lib/iphone/$(TWEAK_PACKAGE_SCHEME)\""
+		);
+				ONLY_ACTIVE_ARCH = "NO";
+				OTHER_LDFLAGS = (
+			"$(inherited)",
+			"-Wl,-dead_strip_dylibs"
+		);
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = "iphoneos";
+				SKIP_INSTALL = "YES";
+				SUPPORTED_PLATFORMS = "iphoneos";
+				THEOS_ROOT = "/opt/theos";
+				GCC_OPTIMIZATION_LEVEL = "s";
+				GCC_PREPROCESSOR_DEFINITIONS = (
+			"$(inherited)",
+			"THEOS_PACKAGE_SCHEME_ROOTHIDE=1"
+		);
+				LD_DYLIB_INSTALL_NAME = "@loader_path/.jbroot/Library/MobileSubstrate/DynamicLibraries/$(EXECUTABLE_NAME)";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited)";
+				TWEAK_PACKAGE_SCHEME = "roothide";
+				TWEAK_PATH_LIBRARY = "roothide";
+			};
+			name = RootHide;
+		};
+		A200000000000000000000A6 /* Rootless */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ARCHS = (
+			"arm64",
+			"arm64e"
+		);
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++17";
+				CLANG_ENABLE_MODULES = "YES";
+				CLANG_ENABLE_OBJC_ARC = "YES";
+				CLANG_WARN_DOCUMENTATION_COMMENTS = "YES";
+				CODE_SIGNING_ALLOWED = "NO";
+				CODE_SIGNING_REQUIRED = "NO";
+				CODE_SIGN_IDENTITY = "";
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_BITCODE = "NO";
+				ENABLE_USER_SCRIPT_SANDBOXING = "YES";
+				EXECUTABLE_PREFIX = "";
+				FRAMEWORK_SEARCH_PATHS = (
+			"$(inherited)",
+			"$(THEOS_ROOT)/vendor/lib/iphone/$(TWEAK_PACKAGE_SCHEME)"
+		);
+				GCC_C_LANGUAGE_STANDARD = "gnu17";
+				GCC_GENERATE_DEBUGGING_SYMBOLS = "YES";
+				GCC_SYMBOLS_PRIVATE_EXTERN = "YES";
+				GCC_WARN_UNDECLARED_SELECTOR = "YES";
+				GCC_WARN_UNUSED_FUNCTION = "YES";
+				GCC_WARN_UNUSED_VARIABLE = "YES";
+				HEADER_SEARCH_PATHS = (
+			"$(inherited)",
+			"\"$(THEOS_ROOT)/vendor/include\""
+		);
+				INSTALL_PATH = "/Library/MobileSubstrate/DynamicLibraries";
+				IPHONEOS_DEPLOYMENT_TARGET = "15.0";
+				LIBRARY_SEARCH_PATHS = (
+			"$(inherited)",
+			"\"$(THEOS_ROOT)/vendor/lib/iphone/$(TWEAK_PACKAGE_SCHEME)\""
+		);
+				ONLY_ACTIVE_ARCH = "NO";
+				OTHER_LDFLAGS = (
+			"$(inherited)",
+			"-Wl,-dead_strip_dylibs"
+		);
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = "iphoneos";
+				SKIP_INSTALL = "YES";
+				SUPPORTED_PLATFORMS = "iphoneos";
+				THEOS_ROOT = "/opt/theos";
+				GCC_OPTIMIZATION_LEVEL = "s";
+				GCC_PREPROCESSOR_DEFINITIONS = (
+			"$(inherited)",
+			"THEOS_PACKAGE_SCHEME_ROOTLESS=1"
+		);
+				LD_DYLIB_INSTALL_NAME = "@rpath/$(EXECUTABLE_NAME)";
+				LD_RUNPATH_SEARCH_PATHS = (
+			"$(inherited)",
+			"/var/jb/Library/Frameworks",
+			"/var/jb/usr/lib",
+			"@loader_path/.jbroot/Library/Frameworks",
+			"@loader_path/.jbroot/usr/lib"
+		);
+				TWEAK_PACKAGE_SCHEME = "rootless";
+				TWEAK_PATH_LIBRARY = "root";
+			};
+			name = Rootless;
+		};
+		A200000000000000000000A7 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				OTHER_LDFLAGS = (
+			"$(inherited)",
+			"-lsubstrate",
+			"-l$(TWEAK_PATH_LIBRARY)",
+			"-undefined",
+			"dynamic_lookup"
+		);
+			};
+			name = Debug;
+		};
+		A200000000000000000000A8 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				OTHER_LDFLAGS = (
+			"$(inherited)",
+			"-lsubstrate",
+			"-l$(TWEAK_PATH_LIBRARY)",
+			"-undefined",
+			"dynamic_lookup"
+		);
+			};
+			name = Release;
+		};
+		A200000000000000000000A9 /* RootHide */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				OTHER_LDFLAGS = (
+			"$(inherited)",
+			"-lsubstrate",
+			"-l$(TWEAK_PATH_LIBRARY)",
+			"-undefined",
+			"dynamic_lookup"
+		);
+			};
+			name = RootHide;
+		};
+		A200000000000000000000AA /* Rootless */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				OTHER_LDFLAGS = (
+			"$(inherited)",
+			"-lsubstrate",
+			"-l$(TWEAK_PATH_LIBRARY)",
+			"-undefined",
+			"dynamic_lookup"
+		);
+			};
+			name = Rootless;
+		};
+		A200000000000000000000AB /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				OTHER_LDFLAGS = (
+			"$(inherited)",
+			"-lsubstrate"
+		);
+			};
+			name = Debug;
+		};
+		A200000000000000000000AC /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				OTHER_LDFLAGS = (
+			"$(inherited)",
+			"-lsubstrate"
+		);
+			};
+			name = Release;
+		};
+		A200000000000000000000AD /* RootHide */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				OTHER_LDFLAGS = (
+			"$(inherited)",
+			"-lsubstrate"
+		);
+			};
+			name = RootHide;
+		};
+		A200000000000000000000AE /* Rootless */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				OTHER_LDFLAGS = (
+			"$(inherited)",
+			"-lsubstrate"
+		);
+			};
+			name = Rootless;
+		};
+		A200000000000000000000AF /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CURRENT_PROJECT_VERSION = "$(MARKETING_VERSION)";
+				FRAMEWORK_SEARCH_PATHS = (
+			"$(inherited)",
+			"$(THEOS_ROOT)/lib/iphone/$(TWEAK_PACKAGE_SCHEME)"
+		);
+				INFOPLIST_FILE = "layout/Library/PreferenceBundles/PullOverXPreferences.bundle/Info.plist";
+				INSTALL_PATH = "/Library/PreferenceBundles";
+				MARKETING_VERSION = "2.0.1";
+				OTHER_LDFLAGS = (
+			"$(inherited)",
+			"-l$(TWEAK_PATH_LIBRARY)",
+			"-framework",
+			"AltList",
+			"-undefined",
+			"dynamic_lookup"
+		);
+				PRODUCT_BUNDLE_IDENTIFIER = "com.mlgm.pulloverx.preferences";
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		A200000000000000000000B0 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CURRENT_PROJECT_VERSION = "$(MARKETING_VERSION)";
+				FRAMEWORK_SEARCH_PATHS = (
+			"$(inherited)",
+			"$(THEOS_ROOT)/lib/iphone/$(TWEAK_PACKAGE_SCHEME)"
+		);
+				INFOPLIST_FILE = "layout/Library/PreferenceBundles/PullOverXPreferences.bundle/Info.plist";
+				INSTALL_PATH = "/Library/PreferenceBundles";
+				MARKETING_VERSION = "2.0.1";
+				OTHER_LDFLAGS = (
+			"$(inherited)",
+			"-l$(TWEAK_PATH_LIBRARY)",
+			"-framework",
+			"AltList",
+			"-undefined",
+			"dynamic_lookup"
+		);
+				PRODUCT_BUNDLE_IDENTIFIER = "com.mlgm.pulloverx.preferences";
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		A200000000000000000000B1 /* RootHide */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CURRENT_PROJECT_VERSION = "$(MARKETING_VERSION)";
+				FRAMEWORK_SEARCH_PATHS = (
+			"$(inherited)",
+			"$(THEOS_ROOT)/lib/iphone/$(TWEAK_PACKAGE_SCHEME)"
+		);
+				INFOPLIST_FILE = "layout/Library/PreferenceBundles/PullOverXPreferences.bundle/Info.plist";
+				INSTALL_PATH = "/Library/PreferenceBundles";
+				MARKETING_VERSION = "2.0.1";
+				OTHER_LDFLAGS = (
+			"$(inherited)",
+			"-l$(TWEAK_PATH_LIBRARY)",
+			"-framework",
+			"AltList",
+			"-undefined",
+			"dynamic_lookup"
+		);
+				PRODUCT_BUNDLE_IDENTIFIER = "com.mlgm.pulloverx.preferences";
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = RootHide;
+		};
+		A200000000000000000000B2 /* Rootless */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CURRENT_PROJECT_VERSION = "$(MARKETING_VERSION)";
+				FRAMEWORK_SEARCH_PATHS = (
+			"$(inherited)",
+			"$(THEOS_ROOT)/lib/iphone/$(TWEAK_PACKAGE_SCHEME)"
+		);
+				INFOPLIST_FILE = "layout/Library/PreferenceBundles/PullOverXPreferences.bundle/Info.plist";
+				INSTALL_PATH = "/Library/PreferenceBundles";
+				MARKETING_VERSION = "2.0.1";
+				OTHER_LDFLAGS = (
+			"$(inherited)",
+			"-l$(TWEAK_PATH_LIBRARY)",
+			"-framework",
+			"AltList",
+			"-undefined",
+			"dynamic_lookup"
+		);
+				PRODUCT_BUNDLE_IDENTIFIER = "com.mlgm.pulloverx.preferences";
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Rootless;
+		};
+	/* End XCBuildConfiguration section */
+	/* Begin XCConfigurationList section */
+		A200000000000000000000B3 /* Build configuration list for PBXProject "PullOverX" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A200000000000000000000A3,
+				A200000000000000000000A4,
+				A200000000000000000000A5,
+				A200000000000000000000A6
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A200000000000000000000A0 /* Build configuration list for PBXNativeTarget "PullOverX" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A200000000000000000000A7,
+				A200000000000000000000A8,
+				A200000000000000000000A9,
+				A200000000000000000000AA
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A200000000000000000000A1 /* Build configuration list for PBXNativeTarget "PullOverXCamera" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A200000000000000000000AB,
+				A200000000000000000000AC,
+				A200000000000000000000AD,
+				A200000000000000000000AE
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A200000000000000000000A2 /* Build configuration list for PBXNativeTarget "PullOverXPreferences" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A200000000000000000000AF,
+				A200000000000000000000B0,
+				A200000000000000000000B1,
+				A200000000000000000000B2
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+	/* End XCConfigurationList section */
+	/* Begin PBXProject section */
+		A2000000000000000000009B /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				LastUpgradeCheck = 1620;
+			};
+			buildConfigurationList = A200000000000000000000B3;
+			compatibilityVersion = "Xcode 9.3";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				"zh-Hans",
+			);
+			mainGroup = A20000000000000000000093;
+			productRefGroup = A2000000000000000000008F;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				737F436330C23D0000470BDA,
+				D1AEF6867E30A2EC8D1DBD73,
+				C71516D7225C676A0021ADB8
+			);
+		};
+	/* End PBXProject section */
+	};
+	rootObject = A2000000000000000000009B /* Project object */;
+}

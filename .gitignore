@@ -38,3 +38,5 @@ obj/
 *.p12
 *.pem
 *.key
+SYNC_STATUS.md
+gen_pbxproj.py
