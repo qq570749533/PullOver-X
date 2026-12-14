@@ -18,6 +18,7 @@
 #define QS_PAGE_TRANSITION_DURATION 0.14
 #define QS_PAGE_TRANSITION_DISTANCE 12.0
 #define QS_HOVER_ANIMATION_DURATION 0.18
+#define QS_DIVIDER_ROW_HEIGHT 8.0
 
 @interface POQuickSwitchEntry ()
 @property (nonatomic, readwrite) POQuickSwitchEntryKind kind;
@@ -44,6 +45,10 @@
 
 + (instancetype)nextPageEntry{
     return [self entryWithKind:POQuickSwitchEntryKindNextPage bundleIdentifier:nil];
+}
+
++ (instancetype)dividerEntry{
+    return [self entryWithKind:POQuickSwitchEntryKindDivider bundleIdentifier:nil];
 }
 
 @end
@@ -124,28 +129,48 @@
 @end
 
 NSArray<NSArray<POQuickSwitchEntry *> *> *POQuickSwitchBuildPages(
-    NSArray<NSString *> *bundleIdentifiers,
+    NSArray<POQuickSwitchEntry *> *entries,
     NSUInteger applicationSlotLimit,
     NSUInteger screenSlotLimit
 ) {
-    if (bundleIdentifiers.count == 0 || applicationSlotLimit == 0 || screenSlotLimit == 0) {
+    if (entries.count == 0 || applicationSlotLimit == 0 || screenSlotLimit == 0) {
         return @[];
     }
 
+    NSUInteger totalApplications = 0;
+    for (POQuickSwitchEntry *entry in entries) {
+        if (entry.kind == POQuickSwitchEntryKindApplication) totalApplications++;
+    }
+    if (totalApplications == 0) return @[];
+
     NSMutableArray<NSArray<POQuickSwitchEntry *> *> *result = [NSMutableArray array];
     NSUInteger cursor = 0;
-    while (cursor < bundleIdentifiers.count) {
+    NSUInteger n = entries.count;
+    while (cursor < n) {
         BOOL hasPreviousPage = cursor > 0;
         NSUInteger available = screenSlotLimit - (hasPreviousPage ? 1 : 0);
-        NSUInteger remaining = bundleIdentifiers.count - cursor;
-        BOOL hasNextPage = remaining > MIN(applicationSlotLimit, available);
+
+        NSUInteger remainingApplications = 0;
+        for (NSUInteger k = cursor; k < n; k++) {
+            if (entries[k].kind == POQuickSwitchEntryKindApplication) remainingApplications++;
+        }
+        BOOL hasNextPage = remainingApplications > MIN(applicationSlotLimit, available);
         if (available <= (NSUInteger)hasNextPage) return @[];
 
-        NSUInteger count = MIN(remaining, MIN(applicationSlotLimit, available - hasNextPage));
-        NSMutableArray<POQuickSwitchEntry *> *page = [NSMutableArray arrayWithCapacity:count + 2];
+        NSUInteger appCount = 0;
+        NSMutableArray<POQuickSwitchEntry *> *page = [NSMutableArray array];
         if (hasPreviousPage) [page addObject:[POQuickSwitchEntry previousPageEntry]];
-        for (NSUInteger i = 0; i < count; i++) {
-            [page addObject:[POQuickSwitchEntry applicationEntryWithBundleIdentifier:bundleIdentifiers[cursor++]]];
+
+        while (cursor < n) {
+            POQuickSwitchEntry *entry = entries[cursor];
+            if (entry.kind == POQuickSwitchEntryKindApplication) {
+                if (appCount >= applicationSlotLimit) break;
+                appCount++;
+            }
+            NSUInteger occupiedInPage = page.count - (hasPreviousPage ? 1 : 0);
+            if (occupiedInPage >= available - (hasNextPage ? 1 : 0)) break;
+            [page addObject:entry];
+            cursor++;
         }
         if (hasNextPage) [page addObject:[POQuickSwitchEntry nextPageEntry]];
         [result addObject:page];
@@ -473,6 +498,10 @@ NSArray<NSArray<POQuickSwitchEntry *> *> *POQuickSwitchBuildPages(
 }
 
 -(void)schedulePageTurnForEntry:(POQuickSwitchEntry *)entry atRow:(NSInteger)row{
+    if (entry.kind != POQuickSwitchEntryKindPreviousPage &&
+        entry.kind != POQuickSwitchEntryKindNextPage) {
+        return;
+    }
     [self cancelNavigationDwell];
     pendingNavigationKind = entry.kind;
     pendingNavigationRow = row;
@@ -595,13 +624,24 @@ NSArray<NSArray<POQuickSwitchEntry *> *> *POQuickSwitchBuildPages(
         settings = [POApplicationHelper settings];
         [selectionFeedback configureWithHapticsEnabled:[settings[@"hapticFeedback"] boolValue]
                                           soundEnabled:[settings[@"soundFeedback"] boolValue]];
-        NSArray *bundleIdentifiers = [POApplicationHelper quickSwitchBundleIdentifiers];
+        NSArray<NSString *> *favorites = [POApplicationHelper favoriteBundleIdentifiers];
+        NSArray<NSString *> *recent = [POApplicationHelper recentBundleIdentifiers];
+        NSMutableArray<POQuickSwitchEntry *> *orderedEntries = [NSMutableArray array];
+        for (NSString *bundleId in favorites) {
+            [orderedEntries addObject:[POQuickSwitchEntry applicationEntryWithBundleIdentifier:bundleId]];
+        }
+        if (favorites.count > 0 && recent.count > 0) {
+            [orderedEntries addObject:[POQuickSwitchEntry dividerEntry]];
+        }
+        for (NSString *bundleId in recent) {
+            [orderedEntries addObject:[POQuickSwitchEntry applicationEntryWithBundleIdentifier:bundleId]];
+        }
         pageRowCapacity = 0;
         items = @[];
         pages = @[];
         UIView *viewport = self.window.rootViewController.viewIfLoaded;
         presentingHandleHeight = MAX(0, CGRectGetHeight(handle.bounds));
-        if (!viewport || bundleIdentifiers.count == 0) {
+        if (!viewport || orderedEntries.count == 0) {
             isPresenting = NO;
             return NO;
         }
@@ -616,7 +656,7 @@ NSArray<NSArray<POQuickSwitchEntry *> *> *POQuickSwitchBuildPages(
             availableHeight - menuMetrics.edgePadding * 2.0) / menuMetrics.slotStride);
         NSUInteger applicationSlotLimit = (NSUInteger)MAX(1,
             [settings[@"quickSwitchAppSlots"] integerValue]);
-        pages = POQuickSwitchBuildPages(bundleIdentifiers,
+        pages = POQuickSwitchBuildPages(orderedEntries,
                                         applicationSlotLimit,
                                         screenSlotCount);
         if (pages.count == 0) {
@@ -688,6 +728,10 @@ NSArray<NSArray<POQuickSwitchEntry *> *> *POQuickSwitchBuildPages(
 }
 
 -(CGFloat)tableView:(UITableView *)tableView heightForRowAtIndexPath:(NSIndexPath *)indexPath{
+    POQuickSwitchEntry *entry = [self entryAtIndexPath:indexPath];
+    if (entry.kind == POQuickSwitchEntryKindDivider) {
+        return QS_DIVIDER_ROW_HEIGHT;
+    }
     return menuMetrics.slotStride;
 }
 
@@ -704,6 +748,9 @@ NSArray<NSArray<POQuickSwitchEntry *> *> *POQuickSwitchBuildPages(
 }
 
 -(void)configureCell:(QuickSwitchTableViewCell *)cell forEntry:(POQuickSwitchEntry *)entry{
+    BOOL isDivider = entry && entry.kind == POQuickSwitchEntryKindDivider;
+    cell.dividerLineView.hidden = !isDivider;
+    cell.imgView.hidden = isDivider;
     cell.imgView.image = entry ? [self imageForEntry:entry] : nil;
     cell.imgView.tintColor = entry && entry.kind == POQuickSwitchEntryKindApplication ? nil : UIColor.labelColor;
     cell.imgView.transform = [self iconLayoutTransform];

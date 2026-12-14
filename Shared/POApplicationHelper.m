@@ -179,21 +179,89 @@ static id POSharedObjectForClass(Class cls) {
     return apps.array;
 }
 
-+ (NSArray<NSString *> *)quickSwitchBundleIdentifiers {
++(NSArray<NSString *> *)filteredUserFacingBundleIds:(NSArray *)raw{
+    NSString *frontMostBundleId = [self frontMostBundleId];
+    NSMutableOrderedSet<NSString *> *bundleIds = [NSMutableOrderedSet orderedSet];
+    for (id value in raw) {
+        if (![value isKindOfClass:NSString.class]) continue;
+        NSString *bundleId = (NSString *)value;
+        if ([self isUserFacingApplicationBundleId:bundleId] &&
+            ![bundleId isEqualToString:frontMostBundleId]) {
+            [bundleIds addObject:bundleId];
+        }
+    }
+    return bundleIds.array;
+}
+
++(NSArray<NSString *> *)favoriteBundleIdentifiers{
     NSDictionary *settings = [self settings];
-    if ([settings[@"style"] isEqual:@"Recent Apps"]) {
-        NSInteger count = [settings[@"recentAppsCount"] integerValue];
-        return [self recentAppsWithCount:(int)MIN(99, MAX(0, count))];
+    NSArray *favorites = [settings[@"favorites"] isKindOfClass:NSArray.class] ? settings[@"favorites"] : @[];
+    NSArray *filtered = [self filteredUserFacingBundleIds:favorites];
+    NSInteger slotLimit = [settings[@"quickSwitchAppSlots"] integerValue];
+    if (slotLimit > 0 && filtered.count > (NSUInteger)slotLimit) {
+        filtered = [filtered subarrayWithRange:NSMakeRange(0, (NSUInteger)slotLimit)];
     }
-    NSArray *favorites = settings[@"favorites"];
-    if (![favorites isKindOfClass:NSArray.class]) return @[];
-    NSString *front = [self frontMostBundleId];
-    NSMutableOrderedSet *apps = [NSMutableOrderedSet orderedSet];
-    for (id value in favorites) {
-        if ([value isKindOfClass:NSString.class] && ![front isEqualToString:value] &&
-            [self isUserFacingApplicationBundleId:value]) [apps addObject:value];
+    return filtered;
+}
+
++(NSArray<NSString *> *)recentBundleIdentifiers{
+    NSDictionary *settings = [self settings];
+    NSInteger recentCount = [settings[@"recentAppsCount"] integerValue];
+    if (recentCount <= 0) return @[];
+    return [self filteredUserFacingBundleIds:[self recentAppsWithCount:(int)recentCount]];
+}
+
++ (NSArray<NSString *> *)quickSwitchBundleIdentifiers {
+    // 收藏与最近同时显示：收藏在前、最近在后，去重。
+    NSMutableOrderedSet<NSString *> *bundleIds = [NSMutableOrderedSet orderedSet];
+    [bundleIds addObjectsFromArray:[self favoriteBundleIdentifiers]];
+    [bundleIds addObjectsFromArray:[self recentBundleIdentifiers]];
+    return bundleIds.array;
+}
+
++ (NSArray<SBApplication *> *)allUserApplications {
+    SBApplicationController *controller = [NSClassFromString(@"SBApplicationController") sharedInstance];
+    if (!controller) { return @[]; }
+    NSArray<NSString *> *selectorNames = @[@"applications", @"allApplications", @"_applications"];
+    for (NSString *name in selectorNames) {
+        SEL sel = NSSelectorFromString(name);
+        if ([controller respondsToSelector:sel]) {
+            id list = ((id (*)(id, SEL))objc_msgSend)(controller, sel);
+            if ([list isKindOfClass:[NSArray class]]) {
+                return list;
+            }
+        }
     }
-    return apps.array;
+    return @[];
+}
+
++(NSArray<NSString *> *)allUserApplicationBundleIds{
+    NSString *frontMost = [self frontMostBundleId];
+    NSMutableOrderedSet<NSString *> *bundleIds = [NSMutableOrderedSet orderedSet];
+    for (SBApplication *app in [self allUserApplications]) {
+        NSString *bundleId = nil;
+        if ([app respondsToSelector:@selector(bundleIdentifier)]) {
+            bundleId = [app bundleIdentifier];
+        }
+        if (bundleId.length == 0 && [app respondsToSelector:@selector(displayIdentifier)]) {
+            bundleId = [app displayIdentifier];
+        }
+        if (bundleId.length == 0 || [bundleId isEqualToString:frontMost]) { continue; }
+        if (![self isUserFacingApplicationBundleId:bundleId]) { continue; }
+        [bundleIds addObject:bundleId];
+    }
+    return bundleIds.array;
+}
+
++(NSString *)displayNameForBundleId:(NSString *)bundleId{
+    if (bundleId.length == 0) { return @""; }
+    SBApplicationController *controller = [NSClassFromString(@"SBApplicationController") sharedInstance];
+    SBApplication *app = controller ? [controller applicationWithBundleIdentifier:bundleId] : nil;
+    NSString *name = nil;
+    if ([app respondsToSelector:@selector(displayName)]) { name = [app displayName]; }
+    if (name.length == 0) { name = POValueForKeySafely(app, @"displayName"); }
+    if (name.length == 0) { name = bundleId; }
+    return name;
 }
 
 +(UIImage *)imageForBundleId:(NSString *)bundleId{
@@ -256,35 +324,55 @@ static id POSharedObjectForClass(Class cls) {
     return platform.homeButtonType == BSHomeButtonTypeBorderless;
 }
 
+// 固化默认配置：既用于 registerDefaults 兜底，也用于「重置设置」时显式写回，
+// 保证重置后一定回到这一套默认值，不依赖 persistent domain 删除在自定义 suite 上的行为。
+static NSDictionary<NSString *, id> *PODefaultSettingsDictionary(void){
+    return @{
+        @"enabled": @YES,
+        @"favorites": @[],
+        @"usageCounts": @{},
+        @"recentAppsCount": @12,
+        @"quickSwitchAppSlots": @12,
+        @"leftHanded": @NO,
+        @"hideOnScreenshot": @YES,
+        @"hideLabels": @YES,
+        @"handleSize": @34,
+        @"nubHiddenPercentage": @50,
+        @"landscapeBehavior": @"rotate",
+        @"externalURLRoutingEnabled": @YES,
+        @"externalURLRoutingWhitelist": @[],
+        @"hapticFeedback": @YES,
+        @"soundFeedback": @YES,
+        @"keyboardAvoiding": @YES,
+        @"landscapeKeyboardZoom": @YES,
+        @"lockHandle": @NO,
+        @"autoNub": @NO,
+        @"autoNub-time": @0,
+        @"handleActivationGuard": @NO,
+        @"iconSize": @35,
+        @"handleOpacity": @70,
+        @"cardTopInset": @(-60),
+        @"cornerRadius": @20,
+        @"panelSizePercent": @100,
+        @"adjustHandleVerticalGap": @90,
+        @"backdropDim": @50,
+        @"cardSizePreset": @"Standard",
+        @"adjustHandlesEnabled": @YES,
+        POEnabledPendingRespringKey: @NO,
+    };
+}
+
+// 运行时状态键：重置设置时不写回，避免改变插件启用状态与待重启标志。
+static BOOL POIsRuntimeStateKey(NSString *key){
+    return [key isEqualToString:@"enabled"] || [key isEqualToString:POEnabledPendingRespringKey];
+}
+
 +(NSUserDefaults *)settingsDefaults{
     static NSUserDefaults *defaults;
     static dispatch_once_t onceToken;
     dispatch_once(&onceToken, ^{
         defaults = [[NSUserDefaults alloc] initWithSuiteName:@"com.mlgm.pulloverx"];
-        [defaults registerDefaults:@{
-            @"enabled": @YES,
-            @"favorites": @[],
-            @"recentAppsCount": @12,
-            @"quickSwitchAppSlots": @12,
-            @"style": @"Recent Apps",
-            @"leftHanded": @NO,
-            @"hideOnScreenshot": @YES,
-            @"hideLabels": @NO,
-            @"handleSize": @34,
-            @"nubHiddenPercentage": @67,
-            @"landscapeBehavior": @"rotate",
-            @"landscapeWindowRatio": @"native",
-            @"externalURLRoutingEnabled": @NO,
-            @"externalURLRoutingWhitelist": @[],
-            @"hapticFeedback": @YES,
-            @"soundFeedback": @YES,
-            @"keyboardAvoiding": @YES,
-            @"landscapeKeyboardZoom": @YES,
-            @"autoNub": @NO,
-            @"autoNub-time": @0,
-            @"handleActivationGuard": @NO,
-            POEnabledPendingRespringKey: @NO,
-        }];
+        [defaults registerDefaults:PODefaultSettingsDictionary()];
     });
     return defaults;
 }
@@ -317,6 +405,68 @@ static id POSharedObjectForClass(Class cls) {
         [self updateExternalURLRoutingCacheWithSettings:POCachedSettings];
     }
 }
++ (BOOL)boolSetting:(NSString *)key {
+    return [[self settings][key] boolValue];
+}
+
++ (CGFloat)cgFloatSetting:(NSString *)key fallback:(CGFloat)fallback {
+    id value = [self settings][key];
+    if ([value isKindOfClass:[NSNumber class]]) {
+        return [(NSNumber *)value doubleValue];
+    }
+    return fallback;
+}
+
++ (NSString *)stringSetting:(NSString *)key {
+    id value = [self settings][key];
+    return [value isKindOfClass:[NSString class]] ? value : nil;
+}
+
++ (NSDictionary<NSString *, NSNumber *> *)usageCounts{
+    id raw = [[self settingsDefaults] dictionaryRepresentation][@"usageCounts"];
+    return [raw isKindOfClass:[NSDictionary class]] ? raw : @{};
+}
+
++ (NSUInteger)usageCountForBundleId:(NSString *)bundleId{
+    if (bundleId.length == 0) { return 0; }
+    NSNumber *n = [self usageCounts][bundleId];
+    return [n isKindOfClass:[NSNumber class]] ? n.unsignedIntegerValue : 0;
+}
+
++ (void)recordUsageForBundleId:(NSString *)bundleId{
+    if (bundleId.length == 0) { return; }
+    NSUserDefaults *defaults = [self settingsDefaults];
+    NSMutableDictionary<NSString *, NSNumber *> *counts = [[self usageCounts] mutableCopy];
+    counts[bundleId] = @([self usageCountForBundleId:bundleId] + 1);
+    [defaults setObject:counts forKey:@"usageCounts"];
+    [defaults synchronize];
+    [self reloadSettings];
+}
+
++ (void)resetUsageCounts{
+    NSUserDefaults *defaults = [self settingsDefaults];
+    [defaults setObject:@{} forKey:@"usageCounts"];
+    [defaults synchronize];
+    [self reloadSettings];
+}
+
++ (void)resetAllSettings{
+    NSUserDefaults *defaults = [self settingsDefaults];
+    // 显式把固化默认值逐项写回 suite，覆盖任何持久覆盖；自定义 suite 上
+    // removePersistentDomainForName 可能不生效，故不依赖 domain 删除。
+    NSDictionary<NSString *, id> *defaultsDict = PODefaultSettingsDictionary();
+    for (NSString *key in defaultsDict) {
+        if (POIsRuntimeStateKey(key)) {
+            continue;
+        }
+        [defaults setObject:defaultsDict[key] forKey:key];
+    }
+    [defaults synchronize];
+    POCachedSettings = nil;
+    POExternalURLRoutingWhitelist = nil;
+    [self reloadSettings];
+}
+
 + (BOOL)isEnabled {
     return [[self settings][@"enabled"] boolValue];
 }

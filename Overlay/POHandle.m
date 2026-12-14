@@ -14,7 +14,8 @@
 #define PO_HANDLE_DEFAULT_SIZE 34.0
 #define PO_HANDLE_MINIMUM_SIZE 34.0
 #define PO_HANDLE_MAXIMUM_SIZE 50.0
-#define PO_HANDLE_DEFAULT_NUB_HIDDEN_PERCENTAGE 67.0
+#define PO_HANDLE_DEFAULT_NUB_HIDDEN_PERCENTAGE 50.0
+#define PO_HANDLE_DEFAULT_OPACITY 70.0
 #define PO_HANDLE_MAXIMUM_NUB_HIDDEN_PERCENTAGE 80.0
 #define PO_HANDLE_MINIMUM_TOUCH_SIZE 52.0
 
@@ -22,6 +23,7 @@
     UILabel *messageLabel;
     UIVisualEffectView *blurView;
     UITapGestureRecognizer *_tapGestureRecognizer;
+    UITapGestureRecognizer *_doubleTapGestureRecognizer;
     UILongPressGestureRecognizer *quickSwitchLongPress;
     UIPanGestureRecognizer *_panelPanGestureRecognizer;
     CGPoint tapTouchStartPoint;
@@ -50,6 +52,15 @@
         percentage = PO_HANDLE_DEFAULT_NUB_HIDDEN_PERCENTAGE;
     }
     return MIN(MAX(percentage, 0), PO_HANDLE_MAXIMUM_NUB_HIDDEN_PERCENTAGE);
+}
+
+-(CGFloat)baseOpacity{
+    id configuredValue = [POApplicationHelper settings][@"handleOpacity"];
+    CGFloat opacity = configuredValue ? [configuredValue doubleValue] : PO_HANDLE_DEFAULT_OPACITY;
+    if (opacity <= 0) {
+        opacity = PO_HANDLE_DEFAULT_OPACITY;
+    }
+    return MIN(MAX(opacity, 1.0), 100.0) / 100.0;
 }
 
 -(CGFloat)fullCornerRadius{
@@ -103,6 +114,12 @@
         [self.layer setShadowOpacity:0.32];
         [self.layer setShadowRadius:3.5];
         [self.layer setShadowOffset:CGSizeMake(0, 0)];
+
+        _doubleTapGestureRecognizer = [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(doubleTap:)];
+        _doubleTapGestureRecognizer.numberOfTapsRequired = 2;
+        _doubleTapGestureRecognizer.delegate = self;
+        [self addGestureRecognizer:_doubleTapGestureRecognizer];
+        [_tapGestureRecognizer requireGestureRecognizerToFail:_doubleTapGestureRecognizer];
 
         _tapGestureRecognizer = [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(tap:)];
         _tapGestureRecognizer.delegate = self;
@@ -273,6 +290,10 @@
 
 -(void)panelPan:(UIPanGestureRecognizer *)recognizer{
     [self.delegate handle:self didPanPanel:recognizer];
+}
+
+-(void)doubleTap:(UIGestureRecognizer *)recognizer{
+    [self.delegate handle:self didDoubleTap:recognizer];
 }
 
 

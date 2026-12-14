@@ -13,6 +13,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 @property (nonatomic, strong) UIImageView *imgView;
 @property (nonatomic, strong) UIView *tileView;
+@property (nonatomic, strong) UIView *dividerLineView;
 
 @end
 

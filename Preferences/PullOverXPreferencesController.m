@@ -552,7 +552,7 @@ static NSString * const kPOEnabledPendingRespringKey = @"enabled-respring-pendin
 {
 	if (_specifiers == nil) {
 		NSArray<PSSpecifier *> *loadedSpecifiers = [self loadSpecifiersFromPlistName:@"PullOverXPreferences" target:self];
-		self.title = POLocalizedString(@"PullOver X", @"PullOverXPreferences");
+		self.title = POLocalizedString(@"快捷分屏", @"PullOverXPreferences");
 
         BOOL isPad = UIDevice.currentDevice.userInterfaceIdiom == UIUserInterfaceIdiomPad;
         NSMutableArray<PSSpecifier *> *visibleSpecifiers = [NSMutableArray arrayWithCapacity:loadedSpecifiers.count];
@@ -572,23 +572,19 @@ static NSString * const kPOEnabledPendingRespringKey = @"enabled-respring-pendin
                 [specifier setProperty:POLocalizedString(footer, @"PullOverXPreferences") forKey:@"footerText"];
             }
 
-            if ([key isEqualToString:@"style"]) {
-                [specifier setProperty:@[
-                    POLocalizedString(@"Recently Used", @"PullOverXPreferences"),
-                    POLocalizedString(@"Favorite Apps", @"PullOverXPreferences")
-                ] forKey:@"validTitles"];
-                [specifier setProperty:@[@"Recent Apps", @"Favorite Apps"] forKey:@"validValues"];
-            } else if ([key isEqualToString:@"landscapeBehavior"]) {
+            if ([key isEqualToString:@"landscapeBehavior"]) {
                 [specifier setProperty:@[
                     POLocalizedString(@"Rotate", @"PullOverXPreferences"),
                     POLocalizedString(@"Lock", @"PullOverXPreferences"),
                     POLocalizedString(@"Hide", @"PullOverXPreferences")
                 ] forKey:@"validTitles"];
                 [specifier setProperty:@[@"rotate", @"lock", @"hide"] forKey:@"validValues"];
-            } else if ([key isEqualToString:@"landscapeWindowRatio"]) {
-                [specifier setProperty:@([POApplicationHelper supportsLandscapeWindowRatio]) forKey:@"enabled"];
-                [specifier setProperty:@[POLocalizedString(@"Original", @"PullOverXPreferences"), @"9:16", @"3:4"]
-                                forKey:@"validTitles"];
+            } else if ([key isEqualToString:@"cardSizePreset"]) {
+                [specifier setProperty:@[
+                    POLocalizedString(@"Small", @"PullOverXPreferences"),
+                    POLocalizedString(@"Compact", @"PullOverXPreferences"),
+                    POLocalizedString(@"Standard", @"PullOverXPreferences")
+                ] forKey:@"validTitles"];
             }
         }
         _specifiers = visibleSpecifiers;
@@ -621,7 +617,47 @@ static NSString * const kPOEnabledPendingRespringKey = @"enabled-respring-pendin
         [self.navigationController pushViewController:picker animated:YES];
         return;
     }
+    if ([identifier isEqualToString:@"resetUsageCounts"]) {
+        [tableView deselectRowAtIndexPath:indexPath animated:YES];
+        [self confirmResetUsageCounts];
+        return;
+    }
+    if ([identifier isEqualToString:@"resetAllSettings"]) {
+        [tableView deselectRowAtIndexPath:indexPath animated:YES];
+        [self confirmResetAllSettings];
+        return;
+    }
     [super tableView:tableView didSelectRowAtIndexPath:indexPath];
+}
+
+-(void)confirmResetUsageCounts{
+    NSString *title = POLocalizedString(@"Reset usage counts", @"PullOverXPreferences");
+    NSString *message = POLocalizedString(@"Clear the app usage counts used for sorting in the search box?", @"PullOverXPreferences");
+    UIAlertController *alert = [UIAlertController alertControllerWithTitle:title message:message preferredStyle:UIAlertControllerStyleAlert];
+    [alert addAction:[UIAlertAction actionWithTitle:POLocalizedString(@"Cancel", @"PullOverXPreferences") style:UIAlertActionStyleCancel handler:nil]];
+    [alert addAction:[UIAlertAction actionWithTitle:POLocalizedString(@"Reset", @"PullOverXPreferences") style:UIAlertActionStyleDestructive handler:^(UIAlertAction *action) {
+        [POApplicationHelper resetUsageCounts];
+        CFNotificationCenterPostNotification(CFNotificationCenterGetDarwinNotifyCenter(),
+                                             (__bridge CFStringRef)kPOSettingsChangedNotification,
+                                             NULL, NULL, true);
+    }]];
+    [self presentViewController:alert animated:YES completion:nil];
+}
+
+-(void)confirmResetAllSettings{
+    NSString *title = POLocalizedString(@"Reset All Settings", @"PullOverXPreferences");
+    NSString *message = POLocalizedString(@"Restore all options to their defaults? This will also clear your pinned favorites.", @"PullOverXPreferences");
+    UIAlertController *alert = [UIAlertController alertControllerWithTitle:title message:message preferredStyle:UIAlertControllerStyleAlert];
+    [alert addAction:[UIAlertAction actionWithTitle:POLocalizedString(@"Cancel", @"PullOverXPreferences") style:UIAlertActionStyleCancel handler:nil]];
+    [alert addAction:[UIAlertAction actionWithTitle:POLocalizedString(@"Reset", @"PullOverXPreferences") style:UIAlertActionStyleDestructive handler:^(UIAlertAction *action) {
+        [POApplicationHelper resetAllSettings];
+        CFNotificationCenterPostNotification(CFNotificationCenterGetDarwinNotifyCenter(),
+                                             (__bridge CFStringRef)kPOSettingsChangedNotification,
+                                             NULL, NULL, true);
+        [self reloadSpecifiers];
+        [self presentRespringRequiredAlert];
+    }]];
+    [self presentViewController:alert animated:YES completion:nil];
 }
 
 @end

@@ -16,6 +16,7 @@ typedef NS_ENUM(NSUInteger, POQuickSwitchEntryKind) {
     POQuickSwitchEntryKindApplication,
     POQuickSwitchEntryKindPreviousPage,
     POQuickSwitchEntryKindNextPage,
+    POQuickSwitchEntryKindDivider,
 };
 
 @interface POQuickSwitchEntry : NSObject
@@ -24,10 +25,11 @@ typedef NS_ENUM(NSUInteger, POQuickSwitchEntryKind) {
 + (instancetype)applicationEntryWithBundleIdentifier:(NSString *)bundleIdentifier;
 + (instancetype)previousPageEntry;
 + (instancetype)nextPageEntry;
++ (instancetype)dividerEntry;
 @end
 
 FOUNDATION_EXPORT NSArray<NSArray<POQuickSwitchEntry *> *> *POQuickSwitchBuildPages(
-    NSArray<NSString *> *bundleIdentifiers,
+    NSArray<POQuickSwitchEntry *> *entries,
     NSUInteger applicationSlotLimit,
     NSUInteger screenSlotLimit
 );

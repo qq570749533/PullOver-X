@@ -176,18 +176,6 @@
                     { "path": "PullOverXPreferencesIcon.png", "target-membership": [ "PullOverXPreferences/resources" ] },
                     { "path": "PullOverXPreferencesIcon@2x.png", "target-membership": [ "PullOverXPreferences/resources" ] },
                     { "path": "PullOverXPreferencesIcon@3x.png", "target-membership": [ "PullOverXPreferences/resources" ] },
-                    { "path": "akusio_RR.png", "target-membership": [ "PullOverXPreferences/resources" ] },
-                    { "path": "akusio_RR@2x.png", "target-membership": [ "PullOverXPreferences/resources" ] },
-                    { "path": "akusio_RR@3x.png", "target-membership": [ "PullOverXPreferences/resources" ] },
-                    { "path": "mlgm.png", "target-membership": [ "PullOverXPreferences/resources" ] },
-                    { "path": "mlgm@2x.png", "target-membership": [ "PullOverXPreferences/resources" ] },
-                    { "path": "mlgm@3x.png", "target-membership": [ "PullOverXPreferences/resources" ] },
-                    { "path": "paypal.png", "target-membership": [ "PullOverXPreferences/resources" ] },
-                    { "path": "paypal@2x.png", "target-membership": [ "PullOverXPreferences/resources" ] },
-                    { "path": "paypal@3x.png", "target-membership": [ "PullOverXPreferences/resources" ] },
-                    { "path": "twitter.png", "target-membership": [ "PullOverXPreferences/resources" ] },
-                    { "path": "twitter@2x.png", "target-membership": [ "PullOverXPreferences/resources" ] },
-                    { "path": "twitter@3x.png", "target-membership": [ "PullOverXPreferences/resources" ] },
                     {
                       "kind": "variant-group",
                       "name": "PullOverXPreferences.strings",
@@ -195,7 +183,6 @@
                         "PullOverXPreferences/resources"
                       ],
                       "children": [
-                        { "path": "<PROJECT>/layout/Library/PreferenceBundles/PullOverXPreferences.bundle/en.lproj/PullOverXPreferences.strings" },
                         { "path": "<PROJECT>/layout/Library/PreferenceBundles/PullOverXPreferences.bundle/zh-Hans.lproj/PullOverXPreferences.strings" }
                       ]
                     },
@@ -206,7 +193,6 @@
                         "PullOverXPreferences/resources"
                       ],
                       "children": [
-                        { "path": "<PROJECT>/layout/Library/PreferenceBundles/PullOverXPreferences.bundle/en.lproj/Tweak.strings" },
                         { "path": "<PROJECT>/layout/Library/PreferenceBundles/PullOverXPreferences.bundle/zh-Hans.lproj/Tweak.strings" }
                       ]
                     }
@@ -348,7 +334,7 @@
         ],
         "INFOPLIST_FILE": "layout/Library/PreferenceBundles/PullOverXPreferences.bundle/Info.plist",
         "INSTALL_PATH": "/Library/PreferenceBundles",
-        "MARKETING_VERSION": "2.0",
+        "MARKETING_VERSION": "2.0.1",
         "OTHER_LDFLAGS": [
           "$(inherited)",
           "-l$(TWEAK_PATH_LIBRARY)",

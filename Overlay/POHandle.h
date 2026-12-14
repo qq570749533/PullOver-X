@@ -17,6 +17,8 @@ typedef NS_ENUM(NSUInteger, POHandleLayoutMode) {
 - (void)handle:(POHandle *)handle didReceiveTap:(UIGestureRecognizer*)recognizer;
 - (void)handle:(POHandle *)handle didLongPress:(UIGestureRecognizer*)recognizer;
 - (void)handle:(POHandle *)handle didPanPanel:(UIPanGestureRecognizer *)recognizer;
+@optional
+- (void)handle:(POHandle *)handle didDoubleTap:(UIGestureRecognizer *)recognizer;
 @end
 
 
@@ -31,6 +33,7 @@ typedef NS_ENUM(NSUInteger, POHandleLayoutMode) {
 -(instancetype)initWithController:(id)controller;
 -(void)refreshHandleSizeAnimated:(BOOL)animated;
 -(void)refreshNubbedPositionAnimated:(BOOL)animated;
+-(CGFloat)baseOpacity;
 
 
 @end

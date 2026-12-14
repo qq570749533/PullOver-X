@@ -14,6 +14,7 @@
 #import "QuickSwitchHorizontalBarView.h"
 #import "POPPath.h"
 #import "POLocalization.h"
+#import "POApplicationHelper.h"
 #import <objc/message.h>
 #include <stdlib.h>
 #define HANDLE_EDGE_GAP 5
@@ -29,6 +30,13 @@
 #define PO_SCALED_PROGRAMMATIC_CLOSE_DURATION 0.28
 #define PO_CLOSE_POST_COMMIT_CLEANUP_DELAY 0.035
 #define PO_HANDLE_GUARD_MINIMUM_REVEAL_DURATION 2.0
+#define PO_ADJUST_HANDLE_SIZE 30.0
+#define PO_ADJUST_HANDLE_SIDE_GAP -5.0
+#define PO_ADJUST_VERTICAL_GAP_DEFAULT 90.0
+#define PO_ADJUST_VERTICAL_GAP_MIN 0.0
+#define PO_ADJUST_VERTICAL_GAP_MAX 360.0
+#define PO_CARD_TOP_INSET_MIN -60.0
+#define PO_CARD_TOP_INSET_MAX 480.0
 
 typedef NS_OPTIONS(NSUInteger, POKeyboardZoomSuspensionReason) {
     POKeyboardZoomSuspensionNone     = 0,
@@ -86,7 +94,7 @@ typedef NS_ENUM(NSUInteger, POHandlePanIntent) {
 @property (nonatomic) BOOL hitTestsAsOpaque;
 @end
 
-@interface PullOverViewController ()<POHostSessionControllerDelegate, UIGestureRecognizerDelegate>{
+@interface PullOverViewController ()<POHostSessionControllerDelegate, UIGestureRecognizerDelegate, UITableViewDataSource, UITableViewDelegate, UISearchBarDelegate>{
     NSString *pinnedBundleId;
     UIView *contextView;
     UIView *externalSceneStack;
@@ -157,6 +165,30 @@ typedef NS_ENUM(NSUInteger, POHandlePanIntent) {
     BOOL quickSwitchYieldActive;
     CGRect quickSwitchSavedContainerFrame;
     CGRect keyboardZoomBaseFrame;
+
+    UIView *topAdjustHandle;
+    UIView *bottomAdjustHandle;
+    CGRect topRestingFrame;
+    CGRect bottomRestingFrame;
+    CGPoint topDragOffset;
+    CGPoint bottomDragOffset;
+    BOOL topDragActive;
+    BOOL bottomDragActive;
+    BOOL topLongPressActive;
+    BOOL bottomLongPressActive;
+    CGFloat adjustPanStartValue;
+    CGPoint adjustPanStartPoint;
+
+    UIView *searchPanelContainer;
+    UIView *searchPanelCard;
+    UISearchBar *searchBar;
+    UITableView *searchResultsTable;
+    UITapGestureRecognizer *searchPanelTapGesture;
+    UITapGestureRecognizer *searchPanelBackdropTap;
+    NSArray<NSString *> *allSearchBundleIds;
+    NSArray<NSString *> *filteredSearchBundleIds;
+    BOOL searchPanelPresented;
+
     UIView *handleVisualHandoffSnapshotView;
     NSUInteger handleVisualHandoffGeneration;
     CGFloat portraitHostedLandscapeHandleAnchorY;
@@ -288,7 +320,7 @@ typedef NS_ENUM(NSUInteger, POHandlePanIntent) {
 
     self.contentView = [[UIView alloc] initWithFrame:CGRectZero];
     self.contentView.backgroundColor = [UIColor secondarySystemBackgroundColor];
-    self.contentView.layer.cornerRadius = CONTENT_CORNER_RADIUS;
+    self.contentView.layer.cornerRadius = MAX(0.0, [POApplicationHelper cgFloatSetting:@"cornerRadius" fallback:CONTENT_CORNER_RADIUS]);
     self.contentView.layer.cornerCurve = kCACornerCurveContinuous;
     self.contentView.clipsToBounds = YES;
 
@@ -296,6 +328,45 @@ typedef NS_ENUM(NSUInteger, POHandlePanIntent) {
     keyboardZoomContainer.backgroundColor = [UIColor clearColor];
     keyboardZoomContainer.clipsToBounds = NO;    keyboardZoomContainer.hidden = YES;
     [scrollView addSubview:keyboardZoomContainer];
+
+    topAdjustHandle = [[UIView alloc] initWithFrame:CGRectMake(0, 0, PO_ADJUST_HANDLE_SIZE, PO_ADJUST_HANDLE_SIZE)];
+    bottomAdjustHandle = [[UIView alloc] initWithFrame:CGRectMake(0, 0, PO_ADJUST_HANDLE_SIZE, PO_ADJUST_HANDLE_SIZE)];
+    for (UIView *adjustHandle in @[topAdjustHandle, bottomAdjustHandle]) {
+        adjustHandle.backgroundColor = [UIColor colorWithWhite:1 alpha:0.04];
+        adjustHandle.layer.cornerRadius = 8.0;
+        adjustHandle.layer.shadowColor = [UIColor blackColor].CGColor;
+        adjustHandle.layer.shadowOpacity = 0.30;
+        adjustHandle.layer.shadowRadius = 3.0;
+        adjustHandle.layer.shadowOffset = CGSizeZero;
+        adjustHandle.userInteractionEnabled = YES;
+        UIBlurEffect *adjustBlur = [UIBlurEffect effectWithStyle:UIBlurEffectStyleSystemThinMaterial];
+        UIVisualEffectView *adjustBlurView = [[UIVisualEffectView alloc] initWithEffect:adjustBlur];
+        adjustBlurView.frame = adjustHandle.bounds;
+        adjustBlurView.layer.cornerRadius = 8.0;
+        adjustBlurView.clipsToBounds = YES;
+        adjustBlurView.userInteractionEnabled = NO;
+        [adjustHandle addSubview:adjustBlurView];
+        UIView *handleSlot = [[UIView alloc] initWithFrame:CGRectMake(8, 13, 14, 4)];
+        handleSlot.backgroundColor = [UIColor lightGrayColor];
+        handleSlot.layer.cornerRadius = 2.0;
+        handleSlot.userInteractionEnabled = NO;
+        [adjustHandle addSubview:handleSlot];
+        UILongPressGestureRecognizer *longPress = [[UILongPressGestureRecognizer alloc] initWithTarget:self
+            action:adjustHandle == topAdjustHandle ? @selector(topAdjustHandleLongPress:) : @selector(bottomAdjustHandleLongPress:)];
+        longPress.minimumPressDuration = 0.3;
+        longPress.delegate = self;
+        longPress.cancelsTouchesInView = NO;
+        [adjustHandle addGestureRecognizer:longPress];
+        UIPanGestureRecognizer *pan = [[UIPanGestureRecognizer alloc] initWithTarget:self
+            action:adjustHandle == topAdjustHandle ? @selector(topAdjustHandlePan:) : @selector(bottomAdjustHandlePan:)];
+        pan.delegate = self;
+        pan.maximumNumberOfTouches = 1;
+        [adjustHandle addGestureRecognizer:pan];
+    }
+    [self.view addSubview:topAdjustHandle];
+    [self.view addSubview:bottomAdjustHandle];
+    [self.view bringSubviewToFront:topAdjustHandle];
+    [self.view bringSubviewToFront:bottomAdjustHandle];
 
     quickSwitchBackdropView = [[UIView alloc] initWithFrame:scrollView.bounds];
     quickSwitchBackdropView.backgroundColor = UIColor.blackColor;
@@ -464,8 +535,9 @@ typedef NS_ENUM(NSUInteger, POHandlePanIntent) {
     CGFloat margin = CONTENT_EDGE_GAP / cardScale;
     shadowView.frame = CGRectInset(keyboardZoomContainer.bounds, -margin, -margin);
     CGRect card = CGRectInset(shadowView.bounds, margin, margin);
+    CGFloat cardCornerRadius = MAX(0.0, [POApplicationHelper cgFloatSetting:@"cornerRadius" fallback:CONTENT_CORNER_RADIUS]);
     shadowView.layer.shadowPath = [UIBezierPath bezierPathWithRoundedRect:card
-                                                              cornerRadius:CONTENT_CORNER_RADIUS].CGPath;
+                                                              cornerRadius:cardCornerRadius].CGPath;
 }
 
 #pragma mark - Geometry
@@ -549,12 +621,13 @@ typedef NS_ENUM(NSUInteger, POHandlePanIntent) {
     quickSwitchBackdropView.frame = scrollView.bounds;
 
     POInteractionMode mode = [self currentInteractionMode];
+    CGFloat backdropDimFactor = [POApplicationHelper cgFloatSetting:@"backdropDim" fallback:50.0] / 100.0;
     CGFloat panelTargetAlpha = scaledProgrammaticCloseAnimating
         ? 0
-        : (mode == POInteractionModeDrawerModal ? 0.5 * [self horizontalOpenProgress] : 0);
+        : (mode == POInteractionModeDrawerModal ? backdropDimFactor * [self horizontalOpenProgress] : 0);
     CGFloat quickSwitchTargetAlpha = scaledProgrammaticCloseAnimating
         ? 0
-        : (mode == POInteractionModeQuickSwitchModal ? 0.5 : 0);
+        : (mode == POInteractionModeQuickSwitchModal ? backdropDimFactor : 0);
 
     if (mode == POInteractionModeQuickSwitchModal) {
         [scrollView bringSubviewToFront:quickSwitchBackdropView];
@@ -1673,12 +1746,12 @@ typedef NS_ENUM(NSUInteger, POHandlePanIntent) {
     [handleVisualHandoffSnapshotView.layer removeAllAnimations];
     [handleVisualHandoffSnapshotView removeFromSuperview];
     handleVisualHandoffSnapshotView = nil;
-    self.handle.alpha = 1;
+    self.handle.alpha = [self.handle baseOpacity];
 }
 
 -(void)completeHandleVisualHandoffFromSnapshot:(UIView *)snapshot{
     if (!snapshot || snapshot != handleVisualHandoffSnapshotView) {
-        self.handle.alpha = 1;
+        self.handle.alpha = [self.handle baseOpacity];
         return;
     }
 
@@ -1690,7 +1763,7 @@ typedef NS_ENUM(NSUInteger, POHandlePanIntent) {
                                  UIViewAnimationOptionAllowUserInteraction)
                      animations:^{
         snapshot.alpha = 0;
-        self.handle.alpha = 1;
+        self.handle.alpha = [self.handle baseOpacity];
     } completion:^(BOOL finished) {
         if (generation == self->handleVisualHandoffGeneration &&
             snapshot == self->handleVisualHandoffSnapshotView) {
@@ -1785,6 +1858,8 @@ typedef NS_ENUM(NSUInteger, POHandlePanIntent) {
             handleHandoffSnapshot = [self beginHandleVisualHandoffSnapshot];
         }
         panelState = POPanelStateClosed;
+        topAdjustHandle.hidden = YES;
+        bottomAdjustHandle.hidden = YES;
         if (previousLayoutMode != [self currentQuickSwitchLayoutMode]) {
             [self applyLayoutPreservingHandlePosition:YES];
             [self inheritVerticalHandleScreenY:inheritedHandleScreenY];
@@ -2119,6 +2194,23 @@ typedef NS_ENUM(NSUInteger, POHandlePanIntent) {
     CGFloat screenScale = UIScreen.mainScreen.scale;
     contentLayoutWidth = round(cardCanvas.width * scale * screenScale) / screenScale;
     CGFloat contentLayoutHeight = round(cardCanvas.height * scale * screenScale) / screenScale;
+
+    // 复刻设置项：尺寸预设 + 分屏大小百分比。
+    CGFloat presetScale = 1.0;
+    NSString *preset = [POApplicationHelper stringSetting:@"cardSizePreset"];
+    if ([preset isEqualToString:@"Small"]) {
+        presetScale = 0.72;
+    } else if ([preset isEqualToString:@"Compact"]) {
+        presetScale = 0.86;
+    }
+    CGFloat panelScale = [POApplicationHelper cgFloatSetting:@"panelSizePercent" fallback:100.0] / 100.0;
+    panelScale = MIN(MAX(panelScale, 0.5), 1.0);
+    CGFloat overallScale = presetScale * panelScale;
+    contentLayoutWidth = round(contentLayoutWidth * overallScale * screenScale) / screenScale;
+    contentLayoutHeight = round(contentLayoutHeight * overallScale * screenScale) / screenScale;
+    contentLayoutHeight = MAX(1.0, MIN(contentLayoutHeight, availableCardHeight));
+    contentLayoutWidth = MAX(1.0, MIN(contentLayoutWidth, availableCardWidth));
+
     CGFloat anchoredCardBottomY = CGRectGetMidY(bounds);
     if (portraitHostedLandscapeOptimization) {
         CGFloat handleAnchorY = isfinite(portraitHostedLandscapeHandleAnchorY)
@@ -2147,17 +2239,22 @@ typedef NS_ENUM(NSUInteger, POHandlePanIntent) {
         [scrollView setContentOffset:CGPointMake(restoredOffset, 0) animated:NO];
     }
 
+    UIEdgeInsets topViewInsets = self.view.safeAreaInsets;
+    UIEdgeInsets topWindowInsets = self.window.safeAreaInsets;
+    CGFloat topInsetShift = [POApplicationHelper cgFloatSetting:@"cardTopInset" fallback:PO_CARD_TOP_INSET_MIN];
+    CGFloat cardTopInset = MAX(0.0, MAX(topViewInsets.top, topWindowInsets.top) + topInsetShift);
+
     CGRect normalCardFrame = CGRectMake(CGRectGetWidth(bounds), 0, contentLayoutWidth, contentLayoutHeight);
     normalCardFrame.origin.y = portraitHostedLandscapeOptimization
         ? anchoredCardBottomY - CGRectGetHeight(normalCardFrame)
-        : CGRectGetMidY(bounds) - CGRectGetHeight(normalCardFrame) / 2.0;
+        : cardTopInset;
     normalCardFrame.origin.y = round(normalCardFrame.origin.y * screenScale) / screenScale;
 
     BOOL horizontalMode = portraitHostedLandscapeOptimization;
     self.handle.layoutMode = horizontalMode
         ? POHandleLayoutModeLandscapeFixedBottomLeft
         : POHandleLayoutModeVerticalRail;
-    handleScrollView.scrollEnabled = !horizontalMode;
+    handleScrollView.scrollEnabled = !horizontalMode && ![self lockHandleEnabled];
     handleScrollView.bounces = !horizontalMode;
     handleScrollView.alwaysBounceVertical = !horizontalMode;
 
@@ -2236,6 +2333,7 @@ typedef NS_ENUM(NSUInteger, POHandlePanIntent) {
     lastLaidOutSize = bounds.size;
     [[ContextHostManager sharedInstance] setWindowGeometry:windowGeometry forBundleId:pinnedBundleId];
     [self updateInteractionBackdropsAnimated:NO];
+    [self layoutAdjustHandlesWithCardScale:appliedCardScale];
     [self reevaluateKeyboardZoomAnimated:NO];
     if (panelState == POPanelStateOpen &&
         self.quickSwitchTableView &&
@@ -2596,6 +2694,10 @@ typedef NS_ENUM(NSUInteger, POHandlePanIntent) {
 
 #pragma mark - MHHandleDelegate
 
+-(BOOL)lockHandleEnabled{
+    return [[POApplicationHelper settings][@"lockHandle"] boolValue];
+}
+
 -(void)handle:(POHandle *)handle didReceiveTap:(UIGestureRecognizer *)recognizer{
     [self cancelAutoNubTimer];
     if ([self isPanelTransitioning] || scrollView.dragging || scrollView.decelerating) {
@@ -2631,6 +2733,9 @@ typedef NS_ENUM(NSUInteger, POHandlePanIntent) {
         CGPoint velocity = [recognizer velocityInView:self.view];
         BOOL verticalIntent = fabs(velocity.y) > fabs(velocity.x);
         if (verticalIntent) {
+            if ([self lockHandleEnabled]) {
+                return;
+            }
             if (![self canMovePortraitHostedLandscapeCardVertically]) {
                 return;
             }
@@ -2795,6 +2900,358 @@ typedef NS_ENUM(NSUInteger, POHandlePanIntent) {
     [presentingMenu presentFromHandle:handle withRecognizer:recognizer];
 }
 
+#pragma mark - 调整把手
+
+-(void)layoutAdjustHandlesWithCardScale:(CGFloat)scale{
+    if (!topAdjustHandle || !bottomAdjustHandle) {
+        return;
+    }
+    CGRect cardInView;
+    if (!CGRectIsEmpty(keyboardZoomBaseFrame)) {
+        CGFloat maxOff = [self maximumContentOffsetX];
+        cardInView = CGRectOffset(keyboardZoomBaseFrame, -maxOff, 0);
+    } else {
+        cardInView = [self.view convertRect:keyboardZoomContainer.bounds fromView:keyboardZoomContainer];
+    }
+    if (scale > 0.0 && fabs(scale - 1.0) > PO_CARD_SCALE_EPSILON) {
+        CGFloat anchorX = CGRectGetMaxX(cardInView);
+        CGFloat anchorY = CGRectGetMaxY(cardInView);
+        CGFloat vw = CGRectGetWidth(cardInView) * scale;
+        CGFloat vh = CGRectGetHeight(cardInView) * scale;
+        cardInView = CGRectMake(anchorX - vw, anchorY - vh, vw, vh);
+    }
+    BOOL cardOnScreen = !CGRectIsEmpty(cardInView) && CGRectIntersectsRect(cardInView, self.view.bounds);
+    id enabledObj = [POApplicationHelper settings][@"adjustHandlesEnabled"];
+    BOOL handlesEnabled = (enabledObj == nil) ? YES : [enabledObj boolValue];
+    CGFloat sideGap = PO_ADJUST_HANDLE_SIDE_GAP;
+    CGFloat verticalGap = [POApplicationHelper cgFloatSetting:@"adjustHandleVerticalGap" fallback:PO_ADJUST_VERTICAL_GAP_DEFAULT];
+    verticalGap = MAX(PO_ADJUST_VERTICAL_GAP_MIN, MIN(verticalGap, PO_ADJUST_VERTICAL_GAP_MAX));
+    BOOL handlesVisible = (panelState != POPanelStateClosed) && cardOnScreen && handlesEnabled;
+    CGFloat adjustSize = PO_ADJUST_HANDLE_SIZE;
+    CGFloat hx = CGRectGetMinX(cardInView) - adjustSize + sideGap;
+
+    CGFloat cardTop = CGRectGetMinY(cardInView);
+    CGFloat cardBottom = CGRectGetMaxY(cardInView);
+    CGFloat topY = cardTop + verticalGap;
+    CGFloat bottomY = cardBottom - adjustSize - verticalGap;
+    if (topY + adjustSize > bottomY) {
+        topY = cardTop;
+        bottomY = cardBottom - adjustSize;
+    }
+
+    CGRect restingTop = CGRectMake(hx, topY, adjustSize, adjustSize);
+    CGRect restingBottom = CGRectMake(hx, bottomY, adjustSize, adjustSize);
+
+    CGRect screenBounds = self.view.bounds;
+    CGFloat clampX = MAX(0.0, MIN(screenBounds.size.width - adjustSize, hx));
+    CGFloat clampTopY = MAX(0.0, MIN(screenBounds.size.height - adjustSize, topY));
+    CGFloat clampBottomY = MAX(0.0, MIN(screenBounds.size.height - adjustSize, bottomY));
+    restingTop = CGRectMake(clampX, clampTopY, adjustSize, adjustSize);
+    restingBottom = CGRectMake(clampX, clampBottomY, adjustSize, adjustSize);
+
+    topRestingFrame = restingTop;
+    bottomRestingFrame = restingBottom;
+
+    topAdjustHandle.frame = topDragActive ? CGRectOffset(topRestingFrame, topDragOffset.x, topDragOffset.y) : topRestingFrame;
+    bottomAdjustHandle.frame = bottomDragActive ? CGRectOffset(bottomRestingFrame, bottomDragOffset.x, bottomDragOffset.y) : bottomRestingFrame;
+    topAdjustHandle.hidden = !handlesVisible;
+    bottomAdjustHandle.hidden = !handlesVisible;
+    topAdjustHandle.alpha = 1.0;
+    bottomAdjustHandle.alpha = 1.0;
+    [self.view bringSubviewToFront:topAdjustHandle];
+    [self.view bringSubviewToFront:bottomAdjustHandle];
+}
+
+-(void)restoreAdjustHandle:(UIView *)adjustHandle toFrame:(CGRect)restingFrame{
+    [UIView animateWithDuration:0.28 delay:0 usingSpringWithDamping:0.82 initialSpringVelocity:0 options:UIViewAnimationOptionCurveEaseOut animations:^{
+        adjustHandle.transform = CGAffineTransformIdentity;
+        adjustHandle.frame = restingFrame;
+    } completion:nil];
+}
+
+-(void)adjustHandlePressBegan:(UIView *)adjustHandle{
+    [UIView animateWithDuration:0.15 delay:0 options:UIViewAnimationOptionCurveEaseOut animations:^{
+        adjustHandle.transform = CGAffineTransformMakeScale(1.15, 1.15);
+        adjustHandle.alpha = 1.0;
+    } completion:nil];
+}
+
+-(void)topAdjustHandleLongPress:(UILongPressGestureRecognizer *)recognizer{
+    if (recognizer.state == UIGestureRecognizerStateBegan) {
+        topLongPressActive = YES;
+        [self adjustHandlePressBegan:topAdjustHandle];
+    } else if (recognizer.state == UIGestureRecognizerStateEnded) {
+        if (!topDragActive) {
+            topLongPressActive = NO;
+            [self restoreAdjustHandle:topAdjustHandle toFrame:topRestingFrame];
+        }
+    }
+}
+
+-(void)bottomAdjustHandleLongPress:(UILongPressGestureRecognizer *)recognizer{
+    if (recognizer.state == UIGestureRecognizerStateBegan) {
+        bottomLongPressActive = YES;
+        [self adjustHandlePressBegan:bottomAdjustHandle];
+    } else if (recognizer.state == UIGestureRecognizerStateEnded) {
+        if (!bottomDragActive) {
+            bottomLongPressActive = NO;
+            [self restoreAdjustHandle:bottomAdjustHandle toFrame:bottomRestingFrame];
+        }
+    }
+}
+
+-(void)topAdjustHandlePan:(UIPanGestureRecognizer *)recognizer{
+    if (recognizer.state == UIGestureRecognizerStateBegan) {
+        topDragActive = NO;
+        topDragOffset = CGPointZero;
+        adjustPanStartValue = [POApplicationHelper cgFloatSetting:@"cardTopInset" fallback:PO_CARD_TOP_INSET_MIN];
+        adjustPanStartPoint = [recognizer locationInView:self.view];
+        return;
+    }
+    if (!topLongPressActive) {
+        return;
+    }
+    topDragActive = YES;
+    CGPoint current = [recognizer locationInView:self.view];
+    CGFloat dy = current.y - adjustPanStartPoint.y;
+    topDragOffset = CGPointMake(0.0, dy);
+    CGFloat next = adjustPanStartValue + dy;
+    next = MIN(MAX(next, PO_CARD_TOP_INSET_MIN), PO_CARD_TOP_INSET_MAX);
+    [self po_writeSetting:@"cardTopInset" value:next];
+    [self applyLayoutPreservingHandlePosition:YES];
+    if (recognizer.state == UIGestureRecognizerStateEnded ||
+        recognizer.state == UIGestureRecognizerStateCancelled ||
+        recognizer.state == UIGestureRecognizerStateFailed) {
+        topLongPressActive = NO;
+        topDragActive = NO;
+        topDragOffset = CGPointZero;
+        [self restoreAdjustHandle:topAdjustHandle toFrame:topRestingFrame];
+    }
+}
+
+-(void)bottomAdjustHandlePan:(UIPanGestureRecognizer *)recognizer{
+    if (recognizer.state == UIGestureRecognizerStateBegan) {
+        bottomDragActive = NO;
+        bottomDragOffset = CGPointZero;
+        adjustPanStartValue = [POApplicationHelper cgFloatSetting:@"panelSizePercent" fallback:100.0];
+        adjustPanStartPoint = [recognizer locationInView:self.view];
+        return;
+    }
+    if (!bottomLongPressActive) {
+        return;
+    }
+    bottomDragActive = YES;
+    CGPoint current = [recognizer locationInView:self.view];
+    CGFloat dy = current.y - adjustPanStartPoint.y;
+    bottomDragOffset = CGPointMake(0.0, dy);
+    CGFloat next = adjustPanStartValue + dy * 0.5;
+    next = MIN(MAX(next, 50.0), 100.0);
+    [self po_writeSetting:@"panelSizePercent" value:next];
+    [self applyLayoutPreservingHandlePosition:YES];
+    if (recognizer.state == UIGestureRecognizerStateEnded ||
+        recognizer.state == UIGestureRecognizerStateCancelled ||
+        recognizer.state == UIGestureRecognizerStateFailed) {
+        bottomLongPressActive = NO;
+        bottomDragActive = NO;
+        bottomDragOffset = CGPointZero;
+        [self restoreAdjustHandle:bottomAdjustHandle toFrame:bottomRestingFrame];
+    }
+}
+
+-(void)po_writeSetting:(NSString *)key value:(CGFloat)value{
+    NSUserDefaults *defaults = [POApplicationHelper settingsDefaults];
+    [defaults setObject:@(value) forKey:key];
+    [POApplicationHelper reloadSettings];
+}
+
+#pragma mark - 搜索面板
+
+-(void)handle:(POHandle *)handle didDoubleTap:(UIGestureRecognizer *)recognizer{
+    if (searchPanelPresented) {
+        [self dismissSearchPanel];
+    } else {
+        [self presentSearchPanel];
+    }
+}
+
+-(void)ensureSearchPanelBuilt{
+    if (searchPanelContainer) return;
+    CGRect bounds = self.view.bounds;
+    searchPanelContainer = [[UIView alloc] initWithFrame:bounds];
+    searchPanelContainer.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+    searchPanelContainer.backgroundColor = [UIColor colorWithWhite:0 alpha:0.42];
+    searchPanelContainer.hidden = YES;
+
+    searchPanelBackdropTap = [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(searchPanelBackdropTap:)];
+    searchPanelBackdropTap.delegate = self;
+    [searchPanelContainer addGestureRecognizer:searchPanelBackdropTap];
+
+    CGFloat sideInset = 12.0;
+    CGFloat topInset = self.view.safeAreaInsets.top + 12.0;
+    CGFloat cardWidth = CGRectGetWidth(bounds) - sideInset * 2;
+    CGFloat availHeight = CGRectGetHeight(bounds) - topInset - sideInset;
+    CGFloat cardHeight = MIN(availHeight, 380);
+    CGFloat cardY = topInset + (availHeight - cardHeight) / 2.0;
+
+    searchPanelCard = [[UIView alloc] initWithFrame:CGRectMake(sideInset, cardY, cardWidth, cardHeight)];
+    searchPanelCard.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+    searchPanelCard.backgroundColor = [UIColor systemBackgroundColor];
+    searchPanelCard.layer.cornerRadius = 20;
+    searchPanelCard.clipsToBounds = YES;
+    searchPanelCard.layer.shadowColor = [UIColor blackColor].CGColor;
+    searchPanelCard.layer.shadowOpacity = 0.18;
+    searchPanelCard.layer.shadowRadius = 18;
+    searchPanelCard.layer.shadowOffset = CGSizeMake(0, 8);
+    [searchPanelContainer addSubview:searchPanelCard];
+
+    searchPanelTapGesture = [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(searchPanelTap:)];
+    searchPanelTapGesture.delegate = self;
+    [searchPanelCard addGestureRecognizer:searchPanelTapGesture];
+
+    CGFloat topBarHeight = 52.0;
+    CGFloat searchFieldInset = 16.0;
+    CGFloat searchFieldHeight = 40.0;
+    CGRect searchFieldFrame = CGRectMake(searchFieldInset, (topBarHeight - searchFieldHeight) / 2.0,
+                                         cardWidth - searchFieldInset * 2, searchFieldHeight);
+
+    searchBar = [[UISearchBar alloc] initWithFrame:searchFieldFrame];
+    searchBar.autoresizingMask = UIViewAutoresizingFlexibleWidth;
+    searchBar.placeholder = POLocalizedString(@"Search apps", @"PullOverXPreferences");
+    searchBar.delegate = self;
+    searchBar.searchBarStyle = UISearchBarStyleMinimal;
+    searchBar.showsCancelButton = NO;
+    [searchPanelCard addSubview:searchBar];
+
+    searchResultsTable = [[UITableView alloc] initWithFrame:CGRectMake(0, topBarHeight, cardWidth, cardHeight - topBarHeight) style:UITableViewStylePlain];
+    searchResultsTable.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+    searchResultsTable.dataSource = self;
+    searchResultsTable.delegate = self;
+    searchResultsTable.rowHeight = 54;
+    searchResultsTable.allowsSelection = NO;
+    searchResultsTable.backgroundColor = [UIColor clearColor];
+    searchResultsTable.separatorColor = [UIColor separatorColor];
+    searchResultsTable.separatorInset = UIEdgeInsetsMake(0, 72, 0, 16);
+    searchResultsTable.tableHeaderView = [[UIView alloc] initWithFrame:CGRectMake(0, 0, 0, 0.01)];
+    searchResultsTable.showsVerticalScrollIndicator = NO;
+    [searchResultsTable registerClass:[UITableViewCell class] forCellReuseIdentifier:@"POSearchCell"];
+    [searchPanelCard addSubview:searchResultsTable];
+
+    [self.view addSubview:searchPanelContainer];
+}
+
+-(void)presentSearchPanel{
+    [self ensureSearchPanelBuilt];
+    allSearchBundleIds = [POApplicationHelper allUserApplicationBundleIds];
+    filteredSearchBundleIds = [self filteredBundleIdsForQuery:nil];
+    [searchResultsTable reloadData];
+    searchPanelContainer.hidden = NO;
+    searchPanelPresented = YES;
+    [self.view bringSubviewToFront:searchPanelContainer];
+    [searchBar becomeFirstResponder];
+}
+
+-(void)dismissSearchPanel{
+    searchPanelPresented = NO;
+    [searchBar resignFirstResponder];
+    searchPanelContainer.hidden = YES;
+}
+
+-(void)searchPanelBackdropTap:(UITapGestureRecognizer *)tap{
+    [self dismissSearchPanel];
+}
+
+-(void)searchPanelTap:(UITapGestureRecognizer *)tap{
+    if (!searchPanelPresented || !searchPanelCard) return;
+
+    CGPoint pInCard = [tap locationInView:searchPanelCard];
+    CGPoint pInTable = [searchPanelCard convertPoint:pInCard toView:searchResultsTable];
+    NSIndexPath *indexPath = [searchResultsTable indexPathForRowAtPoint:pInTable];
+    if (!indexPath || indexPath.row >= (NSInteger)filteredSearchBundleIds.count) {
+        return;
+    }
+    NSString *bid = filteredSearchBundleIds[(NSUInteger)indexPath.row];
+    [POApplicationHelper recordUsageForBundleId:bid];
+    [self dismissSearchPanel];
+    [self pinAppWithBundleId:bid];
+}
+
+-(NSArray<NSString *> *)filteredBundleIdsForQuery:(NSString *)query{
+    NSString *rawQuery = (query ?: @"");
+    NSString *trimmed = [rawQuery stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceCharacterSet]];
+    NSString *q = [trimmed lowercaseString];
+    NSArray<NSString *> *source = (allSearchBundleIds ?: @[]);
+    NSMutableArray<NSString *> *result = [NSMutableArray array];
+
+    if (q.length == 0) {
+        result = [source mutableCopy];
+        [result sortUsingComparator:^NSComparisonResult(NSString *a, NSString *b) {
+            NSUInteger ca = [POApplicationHelper usageCountForBundleId:a];
+            NSUInteger cb = [POApplicationHelper usageCountForBundleId:b];
+            if (ca != cb) return cb > ca ? NSOrderedDescending : NSOrderedAscending;
+            return [[POApplicationHelper displayNameForBundleId:a] compare:[POApplicationHelper displayNameForBundleId:b]];
+        }];
+        return result;
+    }
+
+    for (NSString *bid in source) {
+        NSString *name = [POApplicationHelper displayNameForBundleId:bid].lowercaseString;
+        if ([name containsString:q] || [bid.lowercaseString containsString:q]) {
+            [result addObject:bid];
+        }
+    }
+    return result;
+}
+
+-(NSInteger)tableView:(UITableView *)tableView numberOfRowsInSection:(NSInteger)section{
+    if (tableView != searchResultsTable) return 0;
+    return (NSInteger)filteredSearchBundleIds.count;
+}
+
+-(UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)indexPath{
+    UITableViewCell *cell = [tableView dequeueReusableCellWithIdentifier:@"POSearchCell" forIndexPath:indexPath];
+    NSString *bid = filteredSearchBundleIds[indexPath.row];
+    cell.imageView.image = [POApplicationHelper imageForBundleId:bid];
+    cell.imageView.layer.cornerRadius = 8;
+    cell.imageView.clipsToBounds = YES;
+    cell.textLabel.text = [POApplicationHelper displayNameForBundleId:bid];
+    cell.textLabel.font = [UIFont systemFontOfSize:16 weight:UIFontWeightRegular];
+    cell.textLabel.textColor = [UIColor labelColor];
+    NSUInteger usage = [POApplicationHelper usageCountForBundleId:bid];
+    UILabel *countLabel = (UILabel *)cell.accessoryView;
+    if (![countLabel isKindOfClass:[UILabel class]]) {
+        countLabel = [[UILabel alloc] initWithFrame:CGRectMake(0, 0, 64, 24)];
+        countLabel.textAlignment = NSTextAlignmentRight;
+        cell.accessoryView = countLabel;
+    }
+    countLabel.text = [NSString stringWithFormat:@"×%lu", (unsigned long)usage];
+    countLabel.font = [UIFont systemFontOfSize:13 weight:UIFontWeightRegular];
+    countLabel.textColor = [UIColor secondaryLabelColor];
+    cell.backgroundColor = [UIColor clearColor];
+    cell.selectionStyle = UITableViewCellSelectionStyleNone;
+    return cell;
+}
+
+-(void)tableView:(UITableView *)tableView didSelectRowAtIndexPath:(NSIndexPath *)indexPath{
+    [tableView deselectRowAtIndexPath:indexPath animated:YES];
+    if (tableView != searchResultsTable) return;
+    NSString *bid = filteredSearchBundleIds[indexPath.row];
+    [POApplicationHelper recordUsageForBundleId:bid];
+    [self dismissSearchPanel];
+    [self pinAppWithBundleId:bid];
+}
+
+-(void)searchBar:(UISearchBar *)searchBar textDidChange:(NSString *)searchText{
+    filteredSearchBundleIds = [self filteredBundleIdsForQuery:searchText];
+    [searchResultsTable reloadData];
+}
+
+-(void)searchBarSearchButtonClicked:(UISearchBar *)sb{
+    [sb resignFirstResponder];
+}
+
+-(void)searchBarCancelButtonClicked:(UISearchBar *)sb{
+    [self dismissSearchPanel];
+}
 
 #pragma mark - QuickSwitch
 
@@ -2959,7 +3416,7 @@ typedef NS_ENUM(NSUInteger, POHandlePanIntent) {
     [self restoreQuickSwitchContentYieldIfNeededAnimated:NO];
     [self hideQuickSwitchBackdropImmediately];
     quickSwitchInteractionOverlayView.hidden = YES;
-    self.handle.alpha = 1;
+    self.handle.alpha = [self.handle baseOpacity];
     [self updateInteractionBackdropsAnimated:NO];
     [self reconcileCardChromeZOrder];
     [self reevaluateKeyboardZoomAnimated:NO];

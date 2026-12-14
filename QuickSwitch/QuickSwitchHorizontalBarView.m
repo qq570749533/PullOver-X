@@ -4,6 +4,7 @@
 //
 
 #import "QuickSwitchHorizontalBarView.h"
+#import "QuickSwitchTableView.h"
 #import "POApplicationHelper.h"
 #import "POQuickSwitchMetrics.h"
 #import "POQuickSwitchMenuBackgroundView.h"
@@ -401,6 +402,10 @@
 }
 
 -(void)schedulePageTurnForEntry:(POQuickSwitchEntry *)entry atIndex:(NSInteger)index{
+    if (entry.kind != POQuickSwitchEntryKindPreviousPage &&
+        entry.kind != POQuickSwitchEntryKindNextPage) {
+        return;
+    }
     [self cancelNavigationDwell];
     pendingNavigationKind = entry.kind;
     pendingNavigationIndex = index;
@@ -545,9 +550,13 @@
             availableWidth - menuMetrics.edgePadding * 2.0) / menuMetrics.slotStride);
         slotCount = anchorSlotCount;
         NSArray<NSString *> *allItems = [POApplicationHelper quickSwitchBundleIdentifiers];
+        NSMutableArray<POQuickSwitchEntry *> *allEntries = [NSMutableArray array];
+        for (NSString *bundleId in allItems) {
+            [allEntries addObject:[POQuickSwitchEntry applicationEntryWithBundleIdentifier:bundleId]];
+        }
         NSUInteger applicationSlotLimit = (NSUInteger)MAX(1,
             [settings[@"quickSwitchAppSlots"] integerValue]);
-        pages = POQuickSwitchBuildPages(allItems,
+        pages = POQuickSwitchBuildPages(allEntries,
                                         applicationSlotLimit,
                                         slotCount);
         if (pages.count == 0) {

@@ -14,6 +14,10 @@
 
 + (NSArray<NSString *> *)recentAppsWithCount:(int)count;
 + (NSArray<NSString *> *)quickSwitchBundleIdentifiers;
++ (NSArray<NSString *> *)favoriteBundleIdentifiers;
++ (NSArray<NSString *> *)recentBundleIdentifiers;
++ (NSArray<NSString *> *)allUserApplicationBundleIds;
++ (NSString *)displayNameForBundleId:(NSString *)bundleId;
 + (UIImage *)imageForBundleId:(NSString *)bundleId;
 + (NSString *)frontMostBundleId;
 + (BOOL)isUserFacingApplicationBundleId:(NSString *)bundleId;
@@ -26,6 +30,16 @@
 + (BOOL)isEnabled;
 + (BOOL)isExternalURLRoutingEnabled;
 + (BOOL)isExternalURLRoutingTargetBundleId:(NSString *)bundleId;
+
++ (BOOL)boolSetting:(NSString *)key;
++ (CGFloat)cgFloatSetting:(NSString *)key fallback:(CGFloat)fallback;
++ (NSString *)stringSetting:(NSString *)key;
+
++ (NSDictionary<NSString *, NSNumber *> *)usageCounts;
++ (NSUInteger)usageCountForBundleId:(NSString *)bundleId;
++ (void)recordUsageForBundleId:(NSString *)bundleId;
++ (void)resetUsageCounts;
++ (void)resetAllSettings;
 
 + (UIImage *)iconImageForIdentifier:(NSString *)identifier;
 

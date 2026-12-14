@@ -7,12 +7,14 @@
 
 #import "QuickSwitchTableViewCell.h"
 #import "POQuickSwitchMetrics.h"
+#import "POApplicationHelper.h"
 
 @implementation QuickSwitchTableViewCell
 
 -(instancetype)initWithStyle:(UITableViewCellStyle)style reuseIdentifier:(NSString *)reuseIdentifier{
     if (self = [super initWithStyle:style reuseIdentifier:reuseIdentifier]) {
         POQuickSwitchMenuMetrics metrics = POQuickSwitchMetricsForDevice();
+        CGFloat iconSize = MAX(16.0, [POApplicationHelper cgFloatSetting:@"iconSize" fallback:metrics.iconSize]);
         UIBlurEffect *tileBlur = [UIBlurEffect effectWithStyle:UIBlurEffectStyleSystemThinMaterial];
         UIVisualEffectView *tile = [[UIVisualEffectView alloc] initWithEffect:tileBlur];
         tile.translatesAutoresizingMaskIntoConstraints = NO;
@@ -29,17 +31,29 @@
         self.imgView.contentMode = UIViewContentModeScaleAspectFit;
         [self.contentView addSubview:self.imgView];
 
+        self.dividerLineView = [[UIView alloc] initWithFrame:CGRectZero];
+        self.dividerLineView.translatesAutoresizingMaskIntoConstraints = NO;
+        self.dividerLineView.backgroundColor = [UIColor systemRedColor];
+        self.dividerLineView.layer.cornerRadius = 0.75;
+        self.dividerLineView.hidden = YES;
+        [self.contentView addSubview:self.dividerLineView];
+
         [NSLayoutConstraint activateConstraints:@[
             [tile.widthAnchor constraintEqualToConstant:metrics.selectionTileSize],
             [tile.heightAnchor constraintEqualToConstant:metrics.selectionTileSize],
             [tile.centerXAnchor constraintEqualToAnchor:self.contentView.centerXAnchor],
             [tile.centerYAnchor constraintEqualToAnchor:self.contentView.centerYAnchor],
-            [self.imgView.widthAnchor constraintEqualToConstant:metrics.iconSize],
-            [self.imgView.heightAnchor constraintEqualToConstant:metrics.iconSize],
+            [self.imgView.widthAnchor constraintEqualToConstant:iconSize],
+            [self.imgView.heightAnchor constraintEqualToConstant:iconSize],
             [self.imgView.centerXAnchor constraintEqualToAnchor:tile.centerXAnchor],
             [self.imgView.centerYAnchor constraintEqualToAnchor:tile.centerYAnchor],
+            [self.dividerLineView.heightAnchor constraintEqualToConstant:1.5],
+            [self.dividerLineView.centerXAnchor constraintEqualToAnchor:self.contentView.centerXAnchor],
+            [self.dividerLineView.centerYAnchor constraintEqualToAnchor:self.contentView.centerYAnchor],
+            [self.dividerLineView.leadingAnchor constraintEqualToAnchor:self.contentView.leadingAnchor constant:8.0],
+            [self.dividerLineView.trailingAnchor constraintEqualToAnchor:self.contentView.trailingAnchor constant:-8.0],
         ]];
-        
+
         self.backgroundColor = [UIColor clearColor];
         self.layoutMargins = UIEdgeInsetsZero;
         self.preservesSuperviewLayoutMargins = NO;
