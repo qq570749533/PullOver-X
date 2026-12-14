@@ -676,6 +676,11 @@ typedef NS_ENUM(NSUInteger, POHandlePanIntent) {
 }
 
 -(BOOL)gestureRecognizerShouldBegin:(UIGestureRecognizer *)gestureRecognizer{
+    if (gestureRecognizer == searchPanelBackdropTap) {
+        if (!searchPanelPresented) return NO;
+        CGPoint pInCard = [gestureRecognizer locationInView:searchPanelCard];
+        return !CGRectContainsPoint(searchPanelCard.bounds, pInCard);
+    }
     if (gestureRecognizer == panelBackdropTapGestureRecognizer) {
         return [self currentInteractionMode] == POInteractionModeDrawerModal &&
             panelState == POPanelStateOpen && ![self isPanelTransitioning];
@@ -701,6 +706,31 @@ typedef NS_ENUM(NSUInteger, POHandlePanIntent) {
     BOOL hitsHandle = !self.handle.hidden && self.handle.alpha > 0.01 &&
         [self.handle pointInside:handlePointInHandle withEvent:event];
     if (hitsHandle && CGRectContainsPoint(self.handle.bounds, handlePointInHandle)) return self.handle;
+
+    for (UIView *adjustHandle in @[topAdjustHandle, bottomAdjustHandle]) {
+        CGPoint handlePoint = [adjustHandle convertPoint:point fromView:self.view.window];
+        if (!adjustHandle.hidden && [adjustHandle pointInside:handlePoint withEvent:event]) {
+            return adjustHandle;
+        }
+    }
+
+    if (searchPanelPresented) {
+        UIView *panelHit = [self.view hitTest:pointInView withEvent:event];
+        BOOL insideCard = NO;
+        for (UIView *view = panelHit; view; view = view.superview) {
+            if (view == searchPanelCard) { insideCard = YES; break; }
+            if (view == self.view) break;
+        }
+        if (insideCard) {
+            return panelHit;
+        }
+        if (searchPanelCard && CGRectContainsPoint(searchPanelCard.frame, pointInView)) {
+            return searchPanelCard;
+        }
+        if (panelHit && panelHit == searchPanelContainer) {
+            return searchPanelContainer;
+        }
+    }
 
     if (panelState != POPanelStateClosed && !keyboardZoomContainer.hidden) {
         CGPoint cardPoint = [keyboardZoomContainer convertPoint:pointInView fromView:self.view];
@@ -1980,6 +2010,14 @@ typedef NS_ENUM(NSUInteger, POHandlePanIntent) {
 
 - (BOOL)gestureRecognizer:(UIGestureRecognizer *)gestureRecognizer
     shouldRecognizeSimultaneouslyWithGestureRecognizer:(UIGestureRecognizer *)otherGestureRecognizer {
+    // 调整把手：长按解锁后需接着拖动，长按与 pan 必须并行；其余手势维持互斥。
+    UIView *gv = gestureRecognizer.view;
+    UIView *ov = otherGestureRecognizer.view;
+    BOOL gOnAdjust = (gv == topAdjustHandle || gv == bottomAdjustHandle);
+    BOOL oOnAdjust = (ov == topAdjustHandle || ov == bottomAdjustHandle);
+    if (gOnAdjust && oOnAdjust) {
+        return YES;
+    }
     return NO;
 }
 
