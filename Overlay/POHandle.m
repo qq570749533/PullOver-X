@@ -7,7 +7,6 @@
 
 #import "POHandle.h"
 #import <QuartzCore/QuartzCore.h>
-#import "PullOverViewController.h"
 
 #import "POApplicationHelper.h"
 
@@ -20,7 +19,6 @@
 #define PO_HANDLE_MINIMUM_TOUCH_SIZE 52.0
 
 @interface POHandle () <UIGestureRecognizerDelegate> {
-    UILabel *messageLabel;
     UIVisualEffectView *blurView;
     UITapGestureRecognizer *_tapGestureRecognizer;
     UITapGestureRecognizer *_doubleTapGestureRecognizer;

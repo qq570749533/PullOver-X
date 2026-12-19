@@ -12,7 +12,6 @@
 #import "POWindowGeometry.h"
 #import "POSplitSessionController.h"
 #import "QuickSwitchHorizontalBarView.h"
-#import "POPPath.h"
 #import "POLocalization.h"
 #import "POApplicationHelper.h"
 #import <objc/message.h>
