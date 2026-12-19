@@ -507,6 +507,10 @@ typedef NS_ENUM(NSUInteger, POHandlePanIntent) {
     BOOL showAdjustHandles = (panelState != POPanelStateClosed) && adjEnabled;
     topAdjustHandle.hidden = !showAdjustHandles;
     bottomAdjustHandle.hidden = !showAdjustHandles;
+    if (searchPanelCard) {
+        searchPanelCard.layer.shadowPath = [UIBezierPath bezierPathWithRoundedRect:searchPanelCard.bounds
+                                                                       cornerRadius:20.0].CGPath;
+    }
 }
 
 -(void)viewSafeAreaInsetsDidChange{
@@ -3159,6 +3163,8 @@ typedef NS_ENUM(NSUInteger, POHandlePanIntent) {
     searchPanelCard.layer.shadowOpacity = 0.18;
     searchPanelCard.layer.shadowRadius = 18;
     searchPanelCard.layer.shadowOffset = CGSizeMake(0, 8);
+    searchPanelCard.layer.shadowPath = [UIBezierPath bezierPathWithRoundedRect:searchPanelCard.bounds
+                                                                  cornerRadius:20.0].CGPath;
     [searchPanelContainer addSubview:searchPanelCard];
 
     searchPanelTapGesture = [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(searchPanelTap:)];

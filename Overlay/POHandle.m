@@ -31,6 +31,7 @@
 }
 
 -(void)applyCurrentPresentationAnimated:(BOOL)animated;
+-(void)updateHandleShadowPath;
 
 @end
 
@@ -71,6 +72,13 @@
     return CGRectGetWidth(self.bounds) * (6.0 / PO_HANDLE_DEFAULT_SIZE);
 }
 
+// 把手是高频拖动/移动 layer：阴影补固定圆角路径，避免每帧离屏重算阴影。
+-(void)updateHandleShadowPath{
+    CGFloat radius = [self usesNubbedPresentation] ? [self nubbedCornerRadius] : [self fullCornerRadius];
+    self.layer.shadowPath = [UIBezierPath bezierPathWithRoundedRect:self.bounds
+                                                       cornerRadius:radius].CGPath;
+}
+
 -(BOOL)usesNubbedPresentation{
     return self.layoutMode == POHandleLayoutModeVerticalRail && self.isNubbed;
 }
@@ -104,6 +112,7 @@
                                       iconSize);
     blurView.frame = self.bounds;
     blurView.layer.cornerRadius = [self usesNubbedPresentation] ? [self nubbedCornerRadius] : [self fullCornerRadius];
+    [self updateHandleShadowPath];
 }
 
 -(instancetype)initWithController:(id)hubController{
@@ -188,6 +197,7 @@
             self.frame = frame;
             self->blurView.layer.cornerRadius = [self fullCornerRadius];
         }
+        [self updateHandleShadowPath];
     };
     if (animated) {
         [UIView animateWithDuration:0.3 animations:changes];
@@ -214,6 +224,7 @@
 -(void)layoutSubviews{
     [super layoutSubviews];
     blurView.frame = self.bounds;
+    [self updateHandleShadowPath];
 }
 
 -(BOOL)pointInside:(CGPoint)point withEvent:(UIEvent *)event{

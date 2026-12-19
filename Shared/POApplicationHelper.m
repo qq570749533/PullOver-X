@@ -419,10 +419,6 @@ static BOOL POIsRuntimeStateKey(NSString *key){
         POCachedSettings = [mut copy];
     }
 }
-+ (BOOL)boolSetting:(NSString *)key {
-    return [[self settings][key] boolValue];
-}
-
 + (CGFloat)cgFloatSetting:(NSString *)key fallback:(CGFloat)fallback {
     id value = [self settings][key];
     if ([value isKindOfClass:[NSNumber class]]) {

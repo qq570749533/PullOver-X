@@ -32,7 +32,6 @@
 + (BOOL)isExternalURLRoutingEnabled;
 + (BOOL)isExternalURLRoutingTargetBundleId:(NSString *)bundleId;
 
-+ (BOOL)boolSetting:(NSString *)key;
 + (CGFloat)cgFloatSetting:(NSString *)key fallback:(CGFloat)fallback;
 + (NSString *)stringSetting:(NSString *)key;
 
