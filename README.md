@@ -1,14 +1,52 @@
-# PullOverX
+# PullOver X
 
-Based on PullOver Pro by `c1d3rDev`.
-Adapted for iOS 15+, added some features, and fixed some known issues.
+基于上游 [PullOver Pro](https://github.com/c1d3rDev/PullOverPro) 的悬浮多任务窗口定制移植版。在 iOS 15+ 上把应用以悬浮卡片形式拉起、切换、停靠，保留上游成熟的把手 / 卡片布局与弹簧动画，并在其上做了双把手、搜索面板、横屏比例等定制。
 
-## Compatibility
+## 兼容与打包口径
 
-- iOS 15.0+
-- Rootless & RootHide
-- iPhone & iPad
+- 系统：iOS 15.0+；机型：iPhone / iPad；方案：Rootless & RootHide。
+- Package：`com.mlgm.pulloverx`；Name：PullOver X；架构：`iphoneos-arm64e` 单切片；压缩：xz。
+- 依赖：`firmware (>= 15.0)`、`mobilesubstrate`、`preferenceloader (>= 2.2.3)`、`com.opa334.altlist`；与上游 `com.c1d3r.pulloverpro` 冲突 / 替换。
+
+## 定制功能
+
+- **双把手**：上把手调卡片顶部偏移，下把手调面板尺寸百分比；长按激活 + 拖动并行识别，松手回弹。
+- **双击把手唤起搜索面板**：支持输入 / 点选；点背景关闭，面板不会卡住。
+- **横屏浮窗比例三档**：原始 / 9:16 / 3:4，在 Behavior 分组内切换。
+- **收藏 + 最近同时显示**：收藏在前、最近在后，中间一条分隔线；应用列表去翻页，单页平铺全量应用。
+- **精简**：去除上游开发者信息 / 致谢 / 头像，移除英文语言包；上游的 Previous/Next 翻页枚举、过渡动画、dwell 悬停导航计时器、页索引 / 代际 / 出页图标成员均已移除，不再带回分页机制。
+
+## 设置项（与首选项面板一致）
+
+| 分组 | 设置项 |
+| --- | --- |
+| 总开关 | Enable（启用） |
+| QuickSwitch | 收藏应用选择、重置使用计数 |
+| Appearance | 截图时隐藏把手、隐藏 QuickSwitch 标签、固定把手（禁止上下拖动）、把手大小、把手隐藏比例、应用图标大小、把手不透明度、卡片尺寸预设、卡片圆角、顶部内边距、面板尺寸百分比、显示调整按钮、按钮上下偏移、背景压暗 |
+| Behavior | 横屏行为、竖屏窗口比例、触感反馈、声音反馈、键盘避让、横屏键盘放大、URL 路由、URL 路由白名单 |
+| Handle | 把手激活守卫、闲置自动收成把手、停留时间 |
+| Reset | 重置全部设置 |
+
+## 工程结构
+
+```
+Overlay/            # 悬浮卡片视图：POHandle 双把手、PullOverViewController、POXWindow
+QuickSwitch/        # 应用切换：QuickSwitchTableView（收藏/最近分组）、横屏横条视图、拖拽协调器
+Preferences/        # 首选项面板：控制器、收藏选择器、搜索面板、白名单控制器、步进单元格
+Shared/             # 偏好读取、收藏/最近缓存、应用信息
+SceneHosting/       # 场景托管
+Activation/ Camera/ SpringBoard/ PrivateInterfaces/  # 激活 / 相机 / SpringBoard 挂钩 / 私有接口
+control             # 包元数据
+Makefile            # theos 工程
+ci-build.sh         # CI 打包脚本
+```
+
+## 本地编译（需 macOS / Xcode 或完整 theos 工具链）
+
+```bash
+make package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=roothide THEOS_PLATFORM_DEB_COMPRESSION_TYPE=xz
+```
 
 ## License
 
-PullOverX is distributed under the [GNU General Public License v3.0](LICENSE).
+基于上游 GNU General Public License v3.0，见 [LICENSE](LICENSE)。
