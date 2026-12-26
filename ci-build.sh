@@ -24,12 +24,22 @@ cd "$project_dir"
 # ---- Install ldid & dpkg & GNU make -----------------------------------------
 # Homebrew's `make` formula ships the gmake binary required by the Theos
 # aggregate packaging step.
-brew update >/dev/null
-brew install ldid dpkg make
+#
+# Intel 镜像（macos-15-intel）是 Tier 3 配置：ldid 依赖的 openssl@3 没有 bottle，
+# 要现场源码编译；而镜像自带的 openssl@1.1 已占用 /usr/local/bin/openssl 链接位，
+# brew install 会在链接阶段报 "Could not symlink ... Could not link openssl@3"
+# 并以非 0 退出（Cellar 里其实已经装好）。这里先让出链接位，装完强制补链，
+# 最终以命令是否真的可用为准，不依赖 brew 的退出码。
+export HOMEBREW_NO_AUTO_UPDATE=1
+brew unlink openssl@1.1 >/dev/null 2>&1 || true
+brew install ldid dpkg make || true
+brew link --overwrite --force openssl@3 >/dev/null 2>&1 || true
 # Homebrew 前缀随宿主架构不同（Apple Silicon 是 /opt/homebrew，Intel 是 /usr/local），
 # 用 brew --prefix 取实际值，避免 Intel runner 上 gmake/ldid 找不到。
 echo "$(brew --prefix)/bin" >> "$GITHUB_PATH"
-command -v gmake || { echo "error: gmake not found after installing make" >&2; exit 1; }
+for tool in ldid dpkg-deb gmake; do
+  command -v "$tool" >/dev/null 2>&1 || { echo "error: $tool not found after brew install" >&2; exit 1; }
+done
 
 # ---- Restore or install Theos -----------------------------------------------
 if [ ! -d /opt/theos ]; then
