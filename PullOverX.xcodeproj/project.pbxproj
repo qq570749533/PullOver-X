@@ -941,7 +941,7 @@
 		);
 				INFOPLIST_FILE = "layout/Library/PreferenceBundles/PullOverXPreferences.bundle/Info.plist";
 				INSTALL_PATH = "/Library/PreferenceBundles";
-				MARKETING_VERSION = "2.0.1";
+				MARKETING_VERSION = "2.0.3";
 				OTHER_LDFLAGS = (
 			"$(inherited)",
 			"-l$(TWEAK_PATH_LIBRARY)",
@@ -965,7 +965,7 @@
 		);
 				INFOPLIST_FILE = "layout/Library/PreferenceBundles/PullOverXPreferences.bundle/Info.plist";
 				INSTALL_PATH = "/Library/PreferenceBundles";
-				MARKETING_VERSION = "2.0.1";
+				MARKETING_VERSION = "2.0.3";
 				OTHER_LDFLAGS = (
 			"$(inherited)",
 			"-l$(TWEAK_PATH_LIBRARY)",
@@ -989,7 +989,7 @@
 		);
 				INFOPLIST_FILE = "layout/Library/PreferenceBundles/PullOverXPreferences.bundle/Info.plist";
 				INSTALL_PATH = "/Library/PreferenceBundles";
-				MARKETING_VERSION = "2.0.1";
+				MARKETING_VERSION = "2.0.3";
 				OTHER_LDFLAGS = (
 			"$(inherited)",
 			"-l$(TWEAK_PATH_LIBRARY)",
@@ -1013,7 +1013,7 @@
 		);
 				INFOPLIST_FILE = "layout/Library/PreferenceBundles/PullOverXPreferences.bundle/Info.plist";
 				INSTALL_PATH = "/Library/PreferenceBundles";
-				MARKETING_VERSION = "2.0.1";
+				MARKETING_VERSION = "2.0.3";
 				OTHER_LDFLAGS = (
 			"$(inherited)",
 			"-l$(TWEAK_PATH_LIBRARY)",

@@ -659,6 +659,15 @@ static void POSettingsDidChange(CFNotificationCenterRef __unused center,
     });
 }
 
+static void POApplicationDatabaseDidChange(CFNotificationCenterRef __unused center,
+                                           void * __unused observer,
+                                           CFStringRef __unused name,
+                                           const void * __unused object,
+                                           CFDictionaryRef __unused userInfo) {
+    // 安装/卸载后清掉显示名缓存，避免面板继续用旧名字（缓存本身另有 60s TTL 兜底）。
+    [POApplicationHelper invalidateDisplayNameCache];
+}
+
 #if defined(__clang__)
 #if __has_feature(objc_arc)
 #define _LOGOS_SELF_TYPE_NORMAL __unsafe_unretained
@@ -1048,6 +1057,12 @@ static __attribute__((constructor)) void POInstallSpringBoardHooks(int __unused 
         return;
     }
     POSetCameraForegroundGrantBundleIdentifier(nil);
+    CFNotificationCenterAddObserver(CFNotificationCenterGetDarwinNotifyCenter(), NULL, POApplicationDatabaseDidChange,
+                                    CFSTR("com.apple.mobile.application_installed"), NULL,
+                                    CFNotificationSuspensionBehaviorDeliverImmediately);
+    CFNotificationCenterAddObserver(CFNotificationCenterGetDarwinNotifyCenter(), NULL, POApplicationDatabaseDidChange,
+                                    CFSTR("com.apple.mobile.application_uninstalled"), NULL,
+                                    CFNotificationSuspensionBehaviorDeliverImmediately);
     if (POSettingsEnabled([POApplicationHelper settings])) {
         PORegisterScreenBlankObserver();
         CFNotificationCenterAddObserver(CFNotificationCenterGetDarwinNotifyCenter(), NULL, POSettingsDidChange,

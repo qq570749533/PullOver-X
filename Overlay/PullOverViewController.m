@@ -186,6 +186,7 @@ typedef NS_ENUM(NSUInteger, POHandlePanIntent) {
     UITapGestureRecognizer *searchPanelBackdropTap;
     NSArray<NSString *> *allSearchBundleIds;
     NSArray<NSString *> *filteredSearchBundleIds;
+    NSMutableDictionary<NSString *, UIImage *> *searchIconCache;
     BOOL searchPanelPresented;
 
     UIView *handleVisualHandoffSnapshotView;
@@ -3273,10 +3274,22 @@ typedef NS_ENUM(NSUInteger, POHandlePanIntent) {
     return (NSInteger)filteredSearchBundleIds.count;
 }
 
+-(UIImage *)searchIconForBundleId:(NSString *)bundleId{
+    if (bundleId.length == 0) { return nil; }
+    UIImage *cached = searchIconCache[bundleId];
+    if (cached) { return cached; }
+    UIImage *image = [POApplicationHelper imageForBundleId:bundleId];
+    if (image) {
+        if (!searchIconCache) { searchIconCache = [NSMutableDictionary dictionary]; }
+        searchIconCache[bundleId] = image;
+    }
+    return image;
+}
+
 -(UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)indexPath{
     UITableViewCell *cell = [tableView dequeueReusableCellWithIdentifier:@"POSearchCell" forIndexPath:indexPath];
     NSString *bid = filteredSearchBundleIds[indexPath.row];
-    cell.imageView.image = [POApplicationHelper imageForBundleId:bid];
+    cell.imageView.image = [self searchIconForBundleId:bid];
     cell.imageView.layer.cornerRadius = 8;
     cell.imageView.clipsToBounds = YES;
     cell.textLabel.text = [POApplicationHelper displayNameForBundleId:bid];
@@ -3899,12 +3912,13 @@ typedef NS_ENUM(NSUInteger, POHandlePanIntent) {
 
 -(void)resetAutoNubTimerWithMinimumDelay:(NSTimeInterval)minimumDelay{
     [self cancelAutoNubTimer];
+    NSDictionary<NSString *, id> *settings = [POApplicationHelper settings];
     if ([self isHorizontalQuickSwitchLayoutMode] ||
-        ![[POApplicationHelper settings][@"autoNub"] boolValue] || [self isPanelActive] || self.handle.isNubbed) {
+        ![settings[@"autoNub"] boolValue] || [self isPanelActive] || self.handle.isNubbed) {
         return;
     }
 
-    NSTimeInterval configuredDelay = MAX(0, [[POApplicationHelper settings][@"autoNub-time"] doubleValue]);
+    NSTimeInterval configuredDelay = MAX(0, [settings[@"autoNub-time"] doubleValue]);
     NSTimeInterval delay = MAX(configuredDelay, minimumDelay);
     [self performSelector:@selector(autoNubAfterDelay) withObject:nil afterDelay:delay];
 }

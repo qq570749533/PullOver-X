@@ -19,6 +19,11 @@
 static NSString * const POEnabledPendingRespringKey = @"enabled-respring-pending";
 static NSDictionary *POCachedSettings;
 static NSSet<NSString *> *POExternalURLRoutingWhitelist;
+static NSMutableDictionary<NSString *, NSString *> *PODisplayNameCache;
+static NSTimeInterval PODisplayNameCacheUptime;
+static NSArray<NSString *> *PORecentAppsCache;
+static int PORecentAppsCacheCount;
+static NSTimeInterval PORecentAppsCacheUptime;
 static BOOL PORuntimeEnabled;
 static BOOL PORuntimeEnabledInitialized;
 
@@ -152,8 +157,19 @@ static id POSharedObjectForClass(Class cls) {
     POExternalURLRoutingWhitelist = [whitelist copy];
 }
 
+// 最近应用要遍历 6 个类 × 6 个键的 KVC 探测并递归访问布局树，成本随切换器模型规模上升；
+// 面板手势抖动/重复触发会在极短时间内多次走到这里。用 0.6s TTL 复用上一次结果，
+// 超过窗口照旧重新探测，行为与原来等价（最近列表本身就不是逐帧数据）。
 + (NSArray<NSString *> *)recentAppsWithCount:(int)count {
     if (count <= 0) return @[];
+    static const NSTimeInterval kPORecentAppsCacheTTL = 0.6;
+    NSTimeInterval now = NSProcessInfo.processInfo.systemUptime;
+    @synchronized (self) {
+        if (PORecentAppsCache && PORecentAppsCacheCount == count &&
+            now - PORecentAppsCacheUptime < kPORecentAppsCacheTTL) {
+            return PORecentAppsCache;
+        }
+    }
     NSString *front = [self frontMostBundleId];
     NSMutableOrderedSet *apps = [NSMutableOrderedSet orderedSet];
     BOOL (^visit)(NSString *) = ^BOOL(NSString *bundleId) {
@@ -172,11 +188,25 @@ static id POSharedObjectForClass(Class cls) {
         if (!source) continue;
         NSUInteger before = apps.count;
         for (NSString *key in keys) {
-            if (POVisitRecentApps(PORecentValue(source, key), 0, visit)) return apps.array;
+            if (POVisitRecentApps(PORecentValue(source, key), 0, visit)) {
+                NSArray<NSString *> *resolved = apps.array;
+                @synchronized (self) {
+                    PORecentAppsCache = resolved;
+                    PORecentAppsCacheCount = count;
+                    PORecentAppsCacheUptime = now;
+                }
+                return resolved;
+            }
         }
         if (apps.count == before && POVisitRecentApps(source, 0, visit)) break;
     }
-    return apps.array;
+    NSArray<NSString *> *resolved = apps.array;
+    @synchronized (self) {
+        PORecentAppsCache = resolved;
+        PORecentAppsCacheCount = count;
+        PORecentAppsCacheUptime = now;
+    }
+    return resolved;
 }
 
 +(NSArray<NSString *> *)filteredUserFacingBundleIds:(NSArray *)raw{
@@ -253,15 +283,46 @@ static id POSharedObjectForClass(Class cls) {
     return bundleIds.array;
 }
 
+// 显示名按 bundleId 进程内缓存：单次查询要走 NSClassFromString + sharedInstance +
+// -applicationWithBundleIdentifier: + -displayName，而搜索面板输入/排序会按 O(n)/O(n log n)
+// 次数调用它。除 invalidateDisplayNameCache 外，另设 60s TTL 与条数上限兜底，
+// 保证装/卸载后即便没有收到通知也不会长期显示旧名。
 +(NSString *)displayNameForBundleId:(NSString *)bundleId{
     if (bundleId.length == 0) { return @""; }
+    static const NSTimeInterval kPODisplayNameCacheTTL = 60;
+    static const NSUInteger kPODisplayNameCacheLimit = 512;
+    NSTimeInterval now = NSProcessInfo.processInfo.systemUptime;
+    @synchronized (self) {
+        if (PODisplayNameCache && now - PODisplayNameCacheUptime >= kPODisplayNameCacheTTL) {
+            PODisplayNameCache = nil;
+        }
+        NSString *cached = PODisplayNameCache[bundleId];
+        if (cached.length > 0) { return cached; }
+    }
     SBApplicationController *controller = [NSClassFromString(@"SBApplicationController") sharedInstance];
     SBApplication *app = controller ? [controller applicationWithBundleIdentifier:bundleId] : nil;
     NSString *name = nil;
     if ([app respondsToSelector:@selector(displayName)]) { name = [app displayName]; }
     if (name.length == 0) { name = POValueForKeySafely(app, @"displayName"); }
     if (name.length == 0) { name = bundleId; }
+    @synchronized (self) {
+        if (PODisplayNameCache.count >= kPODisplayNameCacheLimit) {
+            PODisplayNameCache = nil;
+        }
+        if (!PODisplayNameCache) {
+            PODisplayNameCache = [NSMutableDictionary dictionary];
+            PODisplayNameCacheUptime = now;
+        }
+        PODisplayNameCache[bundleId] = name;
+    }
     return name;
+}
+
++ (void)invalidateDisplayNameCache {
+    @synchronized (self) {
+        PODisplayNameCache = nil;
+        PODisplayNameCacheUptime = 0;
+    }
 }
 
 +(UIImage *)imageForBundleId:(NSString *)bundleId{
@@ -441,7 +502,9 @@ static BOOL POIsRuntimeStateKey(NSString *key){
 }
 
 + (NSDictionary<NSString *, NSNumber *> *)usageCounts{
-    id raw = [[self settingsDefaults] dictionaryRepresentation][@"usageCounts"];
+    // 与其他偏好一致走 POCachedSettings 快照：reloadSettings / updateCachedSetting 之外
+    // 不重复调用 -dictionaryRepresentation（后者是全量重建，排序比较器里会被放大数千倍）。
+    id raw = [self settings][@"usageCounts"];
     return [raw isKindOfClass:[NSDictionary class]] ? raw : @{};
 }
 

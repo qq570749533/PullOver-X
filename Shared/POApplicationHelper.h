@@ -18,6 +18,7 @@
 + (NSArray<NSString *> *)recentBundleIdentifiers;
 + (NSArray<NSString *> *)allUserApplicationBundleIds;
 + (NSString *)displayNameForBundleId:(NSString *)bundleId;
++ (void)invalidateDisplayNameCache;
 + (UIImage *)imageForBundleId:(NSString *)bundleId;
 + (NSString *)frontMostBundleId;
 + (BOOL)isHomeScreenActive;
