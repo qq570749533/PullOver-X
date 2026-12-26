@@ -16,6 +16,10 @@
 - **收藏 + 最近同时显示**：收藏在前、最近在后，中间一条分隔线；应用列表去翻页，单页平铺全量应用。
 - **精简**：去除上游开发者信息 / 致谢 / 头像，移除英文语言包；上游的 Previous/Next 翻页枚举、过渡动画、dwell 悬停导航计时器、页索引 / 代际 / 出页图标成员均已移除，不再带回分页机制。
 
+## 上游同步记录
+
+- **2.0.2**：对齐上游 `mlgm66/PullOver-X` 提交 `bb6b1ad`（2.0.1 之后的一次更新）。内容为外部 URL / 通知横幅拉起的健壮性修复：新增统一的前台来源判定 `POExternalForegroundSource`（含锁屏未解锁时直接放弃路由）、`isHomeScreenActive` 收进 `POApplicationHelper`、`__LaunchOrigin` 为 `BulletinDestinationBanner` 的请求不再拦截、`__DocumentOpen4LS` / `sharingd` 分享文件路径单独放行、路由超时统一为 `POExternalRouteTimeout`（3s）并在完成回调里二次校验代际 / 超时 / 解锁状态；`pinAppWithBundleId` 与 `beginExternalHostedApplication` 增加 `deferOpen:` 参数，外部打开走立即展开、QuickSwitch 与搜索面板选中仍保持 0.3s 延迟展开。双把手、双击搜索面板、横屏三档比例、收藏 + 最近同显、去翻页等定制逻辑均保留。
+
 ## 设置项（与首选项面板一致）
 
 | 分组 | 设置项 |

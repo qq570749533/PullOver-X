@@ -20,6 +20,7 @@
 + (NSString *)displayNameForBundleId:(NSString *)bundleId;
 + (UIImage *)imageForBundleId:(NSString *)bundleId;
 + (NSString *)frontMostBundleId;
++ (BOOL)isHomeScreenActive;
 + (BOOL)isUserFacingApplicationBundleId:(NSString *)bundleId;
 + (UIInterfaceOrientationMask)supportedInterfaceOrientationsForBundleId:(NSString *)bundleId;
 + (BOOL)supportsLandscapeWindowRatio;

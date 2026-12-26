@@ -268,6 +268,14 @@ static id POSharedObjectForClass(Class cls) {
     return [self iconImageForIdentifier:bundleId];
 }
 
++ (BOOL)isHomeScreenActive {
+    Class workspaceClass = NSClassFromString(@"SBMainWorkspace");
+    SEL shared = NSSelectorFromString(@"sharedInstance");
+    if (![workspaceClass respondsToSelector:shared]) return NO;
+    id workspace = ((id (*)(id, SEL))objc_msgSend)(workspaceClass, shared);
+    SEL active = NSSelectorFromString(@"isSpringBoardActive");
+    return [workspace respondsToSelector:active] && ((BOOL (*)(id, SEL))objc_msgSend)(workspace, active);
+}
 
 +(NSString *)frontMostBundleId{
     id app = ((SpringBoard *)[UIApplication sharedApplication])._accessibilityFrontMostApplication;
