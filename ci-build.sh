@@ -26,7 +26,9 @@ cd "$project_dir"
 # aggregate packaging step.
 brew update >/dev/null
 brew install ldid dpkg make
-echo "/opt/homebrew/bin" >> "$GITHUB_PATH"
+# Homebrew 前缀随宿主架构不同（Apple Silicon 是 /opt/homebrew，Intel 是 /usr/local），
+# 用 brew --prefix 取实际值，避免 Intel runner 上 gmake/ldid 找不到。
+echo "$(brew --prefix)/bin" >> "$GITHUB_PATH"
 command -v gmake || { echo "error: gmake not found after installing make" >&2; exit 1; }
 
 # ---- Restore or install Theos -----------------------------------------------

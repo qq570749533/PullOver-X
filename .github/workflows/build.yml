@@ -14,7 +14,10 @@ concurrency:
 
 jobs:
   build:
-    runs-on: macos-15
+    # macOS arm64 托管机池长期排不到（capacity constraints，排队约 15 分钟即被放弃），
+    # 改用 Intel 镜像：Intel Xcode 交叉编译 arm64/arm64e 与 arm64 机产物一致，
+    # 且该池不受 arm64 供给紧张影响。需要回到 arm64 时改成 macos-15 即可。
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v4
         with:
