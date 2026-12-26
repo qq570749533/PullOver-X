@@ -12,19 +12,53 @@ concurrency:
   group: build-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  HOMEBREW_NO_AUTO_UPDATE: 1
+  HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK: 1
+  THEOS: ${{ github.workspace }}/theos
+
 jobs:
   build:
-    # macOS arm64 托管机池长期排不到（capacity constraints，排队约 15 分钟即被放弃），
-    # 改用 Intel 镜像：Intel Xcode 交叉编译 arm64/arm64e 与 arm64 机产物一致，
-    # 且该池不受 arm64 供给紧张影响。需要回到 arm64 时改成 macos-15 即可。
+    # macOS arm64 托管机池长期排不到（capacity constraints，排队约 15 分钟即被放弃）。
+    # 照 SneakyCam 的 intel 入口做法：Intel 镜像 + theos 检出到 workspace +
+    # 不装 Homebrew（签名走系统 codesign，打包走 theos 自带 dm.pl 与系统 make），
+    # Intel Xcode 交叉编译 arm64/arm64e，产物与 arm64 机一致。
     runs-on: macos-15-intel
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Environment
+        run: |
+          echo "$THEOS/bin" >> "$GITHUB_PATH"
+          echo "THEOS=$THEOS" >> "$GITHUB_ENV"
+          echo "THEOS_IGNORE_PARALLEL_BUILDING_NOTICE=yes" >> "$HOME/.theosrc"
+
+      - name: Checkout Theos
+        uses: actions/checkout@v4
         with:
+          repository: theos/theos
+          path: theos
           submodules: recursive
-          fetch-depth: 1
+
+      - name: Install iOS SDK (iPhoneOS 16.5)
+        run: |
+          set -euo pipefail
+          mkdir -p "$THEOS/sdks"
+          if [ -d "$THEOS/sdks/iPhoneOS16.5.sdk" ]; then
+            echo "iPhoneOS16.5.sdk already present"
+            exit 0
+          fi
+          SDK_STAGE="$(mktemp -d)"
+          trap 'rm -rf "$SDK_STAGE"' EXIT
+          git clone --depth 1 --filter=blob:none --sparse https://github.com/theos/sdks.git "$SDK_STAGE/sdks"
+          git -C "$SDK_STAGE/sdks" sparse-checkout set iPhoneOS16.5.sdk
+          cp -R "$SDK_STAGE/sdks/iPhoneOS16.5.sdk" "$THEOS/sdks/"
+          ls -1 "$THEOS/sdks"
+
       - name: Build
         run: bash ci-build.sh roothide
+
       - name: Upload
         uses: actions/upload-artifact@v4
         with:

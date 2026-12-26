@@ -68,7 +68,11 @@ for artifact in "$work_dir/$inject_path/$product.dylib" \
     codesign --verify --strict "$artifact"
 done
 
-run gmake -C "$work_dir" -j1 package "THEOS=$theos_root" "THEOS_PACKAGE_SCHEME=$scheme" \
+# 打包只需 GNU make：macOS 自带 make(3.81) 即可（Intel 镜像不装 Homebrew 也能跑），
+# 装了 brew 的 make 时优先用 gmake。
+MAKE_BIN="${MAKE_BIN:-$(command -v gmake || command -v make)}"
+[[ -n "$MAKE_BIN" ]] || { printf '找不到 make/gmake\n' >&2; exit 1; }
+run "$MAKE_BIN" -C "$work_dir" -j1 package "THEOS=$theos_root" "THEOS_PACKAGE_SCHEME=$scheme" \
     THEOS_PLATFORM_DEB_COMPRESSION_TYPE=gzip THEOS_PACKAGE_BUILDNAME=
 
 packages=("$work_dir"/packages/*.deb)
