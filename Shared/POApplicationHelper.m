@@ -18,6 +18,7 @@
 
 static NSString * const POEnabledPendingRespringKey = @"enabled-respring-pending";
 static NSDictionary *POCachedSettings;
+static NSTimeInterval POCachedSettingsUptime;
 static NSSet<NSString *> *POExternalURLRoutingWhitelist;
 static NSMutableDictionary<NSString *, NSString *> *PODisplayNameCache;
 static NSTimeInterval PODisplayNameCacheUptime;
@@ -59,11 +60,15 @@ static BOOL POApplicationHasHiddenTag(id application) {
         return NO;
     }
 
-    id info = ((id (*)(id, SEL))objc_msgSend)(application, infoSelector);
-    SEL hiddenSelector = NSSelectorFromString(@"hasHiddenTag");
-    return [info respondsToSelector:hiddenSelector]
-        ? ((BOOL (*)(id, SEL))objc_msgSend)(info, hiddenSelector)
-        : NO;
+    @try {
+        id info = ((id (*)(id, SEL))objc_msgSend)(application, infoSelector);
+        SEL hiddenSelector = NSSelectorFromString(@"hasHiddenTag");
+        return [info respondsToSelector:hiddenSelector]
+            ? ((BOOL (*)(id, SEL))objc_msgSend)(info, hiddenSelector)
+            : NO;
+    } @catch (__unused NSException *exception) {
+        return NO;
+    }
 }
 
 static NSDictionary *POInfoDictionaryForBundleIdentifier(NSString *bundleId) {
@@ -133,10 +138,15 @@ static BOOL POVisitRecentApps(id object, NSUInteger depth, BOOL (^visit)(NSStrin
 }
 
 static id POSharedObjectForClass(Class cls) {
+    if (!cls) return nil;
     for (NSString *selectorName in @[@"sharedInstance", @"sharedController", @"sharedModel", @"defaultInstance", @"defaultManager"]) {
         SEL selector = NSSelectorFromString(selectorName);
         if ([cls respondsToSelector:selector]) {
-            return ((id (*)(id, SEL))objc_msgSend)(cls, selector);
+            @try {
+                return ((id (*)(id, SEL))objc_msgSend)(cls, selector);
+            } @catch (__unused NSException *exception) {
+                return nil;
+            }
         }
     }
     return nil;
@@ -210,6 +220,7 @@ static id POSharedObjectForClass(Class cls) {
 }
 
 +(NSArray<NSString *> *)filteredUserFacingBundleIds:(NSArray *)raw{
+    if (![raw isKindOfClass:[NSArray class]]) return @[];
     NSString *frontMostBundleId = [self frontMostBundleId];
     NSMutableOrderedSet<NSString *> *bundleIds = [NSMutableOrderedSet orderedSet];
     for (id value in raw) {
@@ -448,11 +459,19 @@ static BOOL POIsRuntimeStateKey(NSString *key){
 }
 +(NSDictionary<NSString *, id> *)settings{
     @synchronized (self) {
+        // TTL 兜底：偏好变更通知若漏发，缓存最多 stale 10s，不会永久用旧设置。
+        // 高频路径 10s 内仍走缓存，不放大 dictionaryRepresentation 开销。
+        static const NSTimeInterval kPOSettingsCacheTTL = 10;
+        NSTimeInterval now = NSProcessInfo.processInfo.systemUptime;
+        if (POCachedSettings && now - POCachedSettingsUptime >= kPOSettingsCacheTTL) {
+            [self reloadSettings]; // @synchronized 可重入；reload 内会刷新时间戳
+        }
         if (!POCachedSettings) {
             NSDictionary *snapshot = [[self settingsDefaults] dictionaryRepresentation];
             PORuntimeEnabled = [snapshot[@"enabled"] boolValue];
             PORuntimeEnabledInitialized = YES;
             POCachedSettings = [snapshot copy];
+            POCachedSettingsUptime = now;
             [self updateExternalURLRoutingCacheWithSettings:POCachedSettings];
         }
         return POCachedSettings;
@@ -472,6 +491,7 @@ static BOOL POIsRuntimeStateKey(NSString *key){
         NSMutableDictionary *effectiveSettings = [snapshot mutableCopy];
         effectiveSettings[@"enabled"] = @(PORuntimeEnabled);
         POCachedSettings = [effectiveSettings copy];
+        POCachedSettingsUptime = NSProcessInfo.processInfo.systemUptime;
         [self updateExternalURLRoutingCacheWithSettings:POCachedSettings];
     }
 }
@@ -486,6 +506,7 @@ static BOOL POIsRuntimeStateKey(NSString *key){
         NSMutableDictionary *mut = [POCachedSettings mutableCopy] ?: [NSMutableDictionary dictionary];
         mut[key] = value ?: [NSNull null];
         POCachedSettings = [mut copy];
+        POCachedSettingsUptime = NSProcessInfo.processInfo.systemUptime;
     }
 }
 + (CGFloat)cgFloatSetting:(NSString *)key fallback:(CGFloat)fallback {

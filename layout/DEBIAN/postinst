@@ -1,4 +1,10 @@
 #!/bin/sh
-
-killall -TERM cameracaptured >/dev/null 2>&1 || true
-killall -TERM mediaserverd >/dev/null 2>&1 || true
+# 只在正常安装/升级（configure）时重启相机相关守护进程；
+# abort/trigger 等其它调用直接成功退出，任何一步失败都不让 dpkg 把包标成半配置。
+case "$1" in
+  configure|"")
+    killall -TERM cameracaptured >/dev/null 2>&1 || true
+    killall -TERM mediaserverd >/dev/null 2>&1 || true
+    ;;
+esac
+exit 0
