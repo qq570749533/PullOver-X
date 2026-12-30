@@ -1,5 +1,17 @@
 # PullOver X
 
+PullOver X：基于 PullOver Pro 的悬浮窗口多任务工具，适配横屏并优化 UI（thin arm64e）
+
+## 基本信息
+
+- 包名：`com.mlgm.pulloverx`
+- 当前版本：`2.0.4`
+- 架构：`iphoneos-arm64e`
+- 依赖：`firmware (>= 15.0), mobilesubstrate, preferenceloader (>= 2.2.3), com.opa334.altlist`
+- 构建：GitHub Actions，Intel 免 brew（macos-15-intel）
+
+## 详细说明
+
 基于上游 [PullOver Pro](https://github.com/c1d3rDev/PullOverPro) 的悬浮多任务窗口定制移植版。在 iOS 15+ 上把应用以悬浮卡片形式拉起、切换、停靠，保留上游成熟的把手 / 卡片布局与弹簧动画，并在其上做了双把手、搜索面板、横屏比例等定制。
 
 ## 兼容与打包口径
